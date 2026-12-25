@@ -24,7 +24,7 @@ export type MarkerKind = z.infer<typeof markerSchema>
 
 export const SEARCH_DEFAULTS = {
   rec: 'outer-0',
-  view: 'spectrum',
+  view: 'envelope',
   start: 0,
   scale: 'raw',
   win: 'hann',

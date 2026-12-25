@@ -2,11 +2,25 @@ import { Link, useRouter, type ErrorComponentProps } from '@tanstack/react-route
 
 import { OpenFileButton } from './open-file-button'
 
+export function PageHeading() {
+  return (
+    <div className="mb-5">
+      <h1 className="font-wide text-2xl">Signal explorer</h1>
+      <p className="mt-2 max-w-[80ch] text-sm text-muted">
+        See which frequencies are in the vibration of a bearing, from a real recording or your own
+        file. The dashed markers show where a defect would repeat: BPFO (ball pass frequency, outer
+        race), BPFI (ball pass frequency, inner race), 2×BSF (twice the ball spin frequency) and FTF
+        (fundamental train frequency, the turning speed of the cage).
+      </p>
+    </div>
+  )
+}
+
 export function PlotSkeleton() {
   return (
     <div className="order-1" role="status">
       <p className="mb-2 h-6 text-sm text-muted">Calculating</p>
-      <div className="h-64 border-b border-l border-ink lg:h-[max(20rem,calc(100dvh-22rem))]" />
+      <div className="h-64 border-b border-l border-ink lg:h-[max(20rem,calc(100dvh-25rem))]" />
     </div>
   )
 }
@@ -14,7 +28,7 @@ export function PlotSkeleton() {
 export function PageSkeleton() {
   return (
     <div className="mx-auto max-w-[88rem] px-4 py-5 sm:px-8">
-      <h1 className="mb-5 font-wide text-2xl">Signal explorer</h1>
+      <PageHeading />
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <PlotSkeleton />
         <div className="hidden h-[70dvh] border-t border-ink lg:block" />

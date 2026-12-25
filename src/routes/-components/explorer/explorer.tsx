@@ -11,7 +11,7 @@ import type { Result } from './result'
 import { LOCAL_FILE, type Search } from './search'
 import { bundledSource, envelopeBand, fileSource, selectedRange, type Source } from './source'
 import { SourceControls } from './source-controls'
-import { NoFile, PlotSkeleton } from './states'
+import { NoFile, PageHeading, PlotSkeleton } from './states'
 import { useExplorerSearch } from './use-explorer-search'
 import { useSignalFile } from './use-signal-file'
 
@@ -39,7 +39,7 @@ export function Explorer({ recordings, primary, comparison }: ExplorerProps) {
   return (
     <DropZone onFile={openFile}>
       <div className="mx-auto max-w-[88rem] px-4 py-5 sm:px-8">
-        <h1 className="mb-5 font-wide text-2xl">Signal explorer</h1>
+        <PageHeading />
         <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr] lg:gap-x-10">
           {results ? (
             <Suspense fallback={<PlotSkeleton />}>

@@ -16,7 +16,7 @@ export type Result = {
 }
 
 /** Default end of the envelope axis, in Hz. */
-const ENVELOPE_VIEW = 500
+const ENVELOPE_VIEW = 600
 
 /** Without a zoom, spectra end at the lowest Nyquist frequency, where every signal has data. */
 export function visibleRange(results: Result[], { from, to }: Pick<Search, 'from' | 'to'>) {

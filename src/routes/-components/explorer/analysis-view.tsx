@@ -16,8 +16,8 @@ type AnalysisViewProps = { results: Promise<Result[]>; isStale: boolean }
 
 /** Plot height: the first screen holds the plots, whatever their number. */
 const HEIGHTS = {
-  single: 'h-64 lg:h-[max(20rem,calc(100dvh-22rem))]',
-  double: 'h-56 lg:h-[max(13rem,calc((100dvh-24rem)/2))]',
+  single: 'h-64 lg:h-[max(20rem,calc(100dvh-25rem))]',
+  double: 'h-56 lg:h-[max(13rem,calc((100dvh-27rem)/2))]',
 }
 
 export function AnalysisView({ results: promise, isStale }: AnalysisViewProps) {
