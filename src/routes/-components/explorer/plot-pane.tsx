@@ -13,6 +13,8 @@ type PlotPaneProps = {
   showTag: boolean
   xRange: PlotRange
   yRange: PlotRange
+  /** Lowest Nyquist frequency of the signals on screen. */
+  maxFrequency: number
   onSelectRange: (range: PlotRange) => void
   onReset: () => void
   onOpenSegment: (segment: number) => void
@@ -45,6 +47,7 @@ function PaneContent({
   search,
   xRange,
   yRange,
+  maxFrequency,
   onSelectRange,
   onReset,
   onOpenSegment,
@@ -78,6 +81,7 @@ function PaneContent({
         title={source.title}
         unit={plotUnit}
         top={yRange[1]}
+        maxFrequency={maxFrequency}
       />
     )
   }

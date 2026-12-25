@@ -66,8 +66,12 @@ export function fileSource(file: SignalFile, search: Search): Source {
   }
 }
 
-/** First guess for a local file; the reader can change it. */
-export function likelySamplingRate({ defaultChannel }: SignalFile): Search['fs'] {
+/** First guess for a CWRU file; the reader can change it. Other files keep the current rate. */
+export function likelySamplingRate(
+  { defaultChannel }: SignalFile,
+  current: Search['fs'],
+): Search['fs'] {
+  if (!/^X\d+_/.test(defaultChannel)) return current
   return /^X(097|098|099|100)_/.test(defaultChannel) ? NORMAL_SAMPLING_RATE : SAMPLING_RATE
 }
 

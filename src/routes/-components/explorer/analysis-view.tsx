@@ -72,6 +72,7 @@ export function AnalysisView({ results: promise, isStale }: AnalysisViewProps) {
             showTag={isDouble}
             xRange={xRange}
             yRange={yRanges[index]}
+            maxFrequency={Math.min(...results.map((item) => item.source.fs / 2))}
             onSelectRange={zoomTo}
             onReset={resetZoom}
             onOpenSegment={(next) => update({ segment: next }, { keepHistory: true })}

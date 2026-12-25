@@ -9,7 +9,7 @@ import { useExplorerSearch } from './use-explorer-search'
 
 /** Opens a file in memory only. A failed file leaves the current signal in place. */
 export function useSignalFile() {
-  const [, update] = useExplorerSearch()
+  const [search, update] = useExplorerSearch()
   const [file, setFile] = useState<SignalFile | null>(null)
   const [reading, setReading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -22,7 +22,7 @@ export function useSignalFile() {
       setFile(next)
       update({
         rec: LOCAL_FILE,
-        fs: likelySamplingRate(next),
+        fs: likelySamplingRate(next, search.fs),
         channel: undefined,
         rpm: undefined,
         start: 0,

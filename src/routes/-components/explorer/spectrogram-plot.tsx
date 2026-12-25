@@ -13,6 +13,8 @@ type SpectrogramPlotProps = {
   /** Level of the darkest color, in dB. Two plots with the same top share a scale. */
   top: number
   xRange: PlotRange
+  /** Top of the frequency axis, in Hz. */
+  maxFrequency: number
   onSelectRange: (range: PlotRange) => void
   onReset: () => void
   className?: string
@@ -25,13 +27,13 @@ export function SpectrogramPlot({
   unit,
   top,
   xRange,
+  maxFrequency,
   onSelectRange,
   onReset,
   className,
 }: SpectrogramPlotProps) {
   const { levels, frames, bins, timeStep, frequencyStep, windowSize } = spectrogram
   const image = useMemo(() => spectrogramImage(spectrogram, start, top), [spectrogram, start, top])
-  const maxFrequency = (bins - 1) * frequencyStep
 
   const readout = (time: number, frequency: number) => {
     const frame = Math.floor((time - image.xRange[0]) / timeStep)
