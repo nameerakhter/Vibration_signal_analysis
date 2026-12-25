@@ -1,6 +1,8 @@
 """Export one trained classifier for the browser, its test windows, and a parity fixture.
 
-The model is seed 0, load 0: the first run of the first load, not the best run.
+The model is trained at load 0. Its seed is the one that keeps the most features active, so
+that the activation maps show something. Accuracy plays no part in the choice. Run pipeline.py
+first, because the choice reads results.json.
 """
 
 import json
@@ -9,10 +11,9 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from data import CLASSES, LOADS, PUBLIC, window_starts, windows
+from data import CLASSES, LOADS, PUBLIC, read_signal, window_starts, windows
 from model import active_features, fit_classifier
 
-SEED = 0
 LOAD = 0
 FIXTURE = Path(__file__).parent / "parity.fixture.json"
 
@@ -20,7 +21,8 @@ FIXTURE = Path(__file__).parent / "parity.fixture.json"
 def main():
     torch.set_num_threads(2)
     x_train, y_train = windows(LOAD, "train")
-    classifier = fit_classifier(x_train, y_train, SEED)
+    seed = most_active_seed()
+    classifier = fit_classifier(x_train, y_train, seed)
     convs = [classifier.cnn[i] for i in (0, 3, 6)]
     svm, pca = classifier.svm, classifier.pca
     arrays = {
@@ -44,7 +46,7 @@ def main():
     predictions = [svm.predict(projection) for projection in projections]
     manifest = {
         "label": "2026 re-run",
-        "seed": SEED,
+        "seed": seed,
         "load": LOAD,
         "classes": CLASSES,
         "gamma": float(svm._gamma),
@@ -62,22 +64,31 @@ def main():
     flat.tofile(target / "model.bin")
     (target / "model.json").write_text(json.dumps(manifest, indent=2))
 
-    starts = list(window_starts("test"))
     points = [
         {
             "condition": CLASSES[y[i]],
             "load": load,
-            "start": starts[i % len(starts)],
+            "start": start,
             "pc1": round(float(projections[load][i, 0]), 7),
             "pc2": round(float(projections[load][i, 1]), 7),
             "predicted": CLASSES[predictions[load][i]],
         }
         for load, (_, y) in enumerate(tests)
-        for i in range(len(y))
+        for i, start in enumerate(
+            start
+            for name in CLASSES
+            for start in window_starts(len(read_signal(name, load)), "test")
+        )
     ]
     (target / "test-windows.json").write_text(json.dumps(points, separators=(",", ":")))
     write_fixture(points, projections, predictions)
-    print("accuracy per load", manifest["accuracy"], "support vectors", manifest["supportCounts"])
+    print("seed", seed, "accuracy per load", manifest["accuracy"], "support vectors", manifest["supportCounts"])
+
+
+def most_active_seed() -> int:
+    results = json.loads((PUBLIC / "model" / "results.json").read_text())
+    row = next(row for row in results["loads"] if row["load"] == LOAD)
+    return results["seeds"][int(np.argmax(row["activeFeatures"]))]
 
 
 def activation_max(classifier, x: np.ndarray) -> list[float]:

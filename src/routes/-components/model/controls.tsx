@@ -1,7 +1,7 @@
 import { CONDITIONS, SAMPLING_RATE, type Condition } from '@/lib/bearing'
 
 import { ClassName } from './class-mark'
-import { describePosition, HELD_OUT, LAST_START, SCRUB_STEP } from './position'
+import { describePosition, SCRUB_STEP } from './position'
 import Slider from './slider'
 
 export type Selection = { condition: Condition; load: Load }
@@ -17,6 +17,7 @@ type ControlsProps = {
   load: number
   trainingLoad: number
   start: number
+  starts: number[]
   noise: number
   /** Start samples of the test windows this model gets wrong. */
   misread: number[]
@@ -26,7 +27,7 @@ type ControlsProps = {
 }
 
 function Controls(props: ControlsProps) {
-  const { condition, load, trainingLoad, start, noise, misread } = props
+  const { condition, load, trainingLoad, start, starts, noise, misread } = props
   return (
     <div className="grid content-start gap-7 lg:sticky lg:top-20 lg:self-start">
       <fieldset>
@@ -72,16 +73,16 @@ function Controls(props: ControlsProps) {
       <div>
         <Slider
           label="Position in the held-out part"
-          min={HELD_OUT.start}
-          max={LAST_START}
+          min={starts[0]}
+          max={starts[starts.length - 1]}
           step={SCRUB_STEP}
           value={start}
-          valueText={`${describePosition(start)}, ${(start / SAMPLING_RATE).toFixed(2)} seconds`}
+          valueText={`${describePosition(start, starts)}, ${(start / SAMPLING_RATE).toFixed(2)} seconds`}
           marks={misread}
           onChange={props.onStart}
         />
         <p className="flex justify-between gap-4 text-sm text-muted">
-          <span>{describePosition(start)}</span>
+          <span>{describePosition(start, starts)}</span>
           <span className="figures">{(start / SAMPLING_RATE).toFixed(3)} s</span>
         </p>
         <Misread {...props} />
@@ -108,12 +109,12 @@ function Controls(props: ControlsProps) {
 
 export default Controls
 
-function Misread({ condition, load, misread, start, noise, onStart }: ControlsProps) {
+function Misread({ condition, load, misread, start, starts, noise, onStart }: ControlsProps) {
   const subject = noise > 0 ? 'Without added noise, the model' : 'The model'
   if (misread.length === 0) {
     return (
       <p className="mt-3 text-sm">
-        {subject} reads all 69 test windows of this recording correctly.
+        {subject} reads all {starts.length} test windows of this recording correctly.
       </p>
     )
   }
@@ -121,15 +122,16 @@ function Misread({ condition, load, misread, start, noise, onStart }: ControlsPr
   return (
     <>
       <p className="mt-3 text-sm">
-        {subject} misreads {misread.length} of the 69 test windows of this recording (
-        {CONDITIONS[condition].label.toLowerCase()}, {load} hp). The ticks above mark them.
+        {subject} misreads {misread.length} of the {starts.length} test windows of this recording (
+        {CONDITIONS[condition].label.toLowerCase()}, {load} hp).{' '}
+        {misread.length === 1 ? 'The tick above marks it.' : 'The ticks above mark them.'}
       </p>
       <button
         type="button"
         className="mt-3 min-h-11 border border-ink px-4 text-sm hover:bg-ink hover:text-paper"
         onClick={() => onStart(next)}
       >
-        Go to the next misread window
+        {misread.length === 1 ? 'Go to the misread window' : 'Go to the next misread window'}
       </button>
     </>
   )

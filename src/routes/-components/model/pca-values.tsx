@@ -14,9 +14,8 @@ function PcaValues({ values, activeFeatures }: PcaValuesProps) {
       <h2 className="font-wide text-2xl">50 principal components</h2>
       <p className="mt-2 max-w-prose text-muted">
         The last layer is pooled and flattened to 1024 features, then PCA reduces them to{' '}
-        {values.length} values. In this model only {activeFeatures} of the 1024 features respond to
-        any training window. Components after number {activeFeatures} are therefore zero, apart from
-        rounding.
+        {values.length} values. In this model {activeFeatures} of the 1024 features respond to at
+        least one training window.
       </p>
       <p className="figures mt-5 flex justify-between text-xs text-muted">
         <span>±{max.toFixed(4)}</span>

@@ -10,7 +10,7 @@ import ActivationMaps from './activation-maps'
 import { addNoise } from './noise'
 import PcaScatter from './pca-scatter'
 import PcaValues from './pca-values'
-import { describePosition, HELD_OUT } from './position'
+import { describePosition } from './position'
 import Verdict from './verdict'
 import VotesTable from './votes-table'
 
@@ -21,10 +21,20 @@ type StagesProps = {
   load: number
   signal: Promise<Float32Array>
   start: number
+  starts: number[]
   noise: number
 }
 
-function Stages({ model, loadWindows, condition, load, signal, start, noise }: StagesProps) {
+function Stages({
+  model,
+  loadWindows,
+  condition,
+  load,
+  signal,
+  start,
+  starts,
+  noise,
+}: StagesProps) {
   const samples = use(signal)
   const { window, inference, milliseconds } = useMemo(
     () => timeInference(model, addNoise(samples.slice(start, start + WINDOW), noise)),
@@ -44,6 +54,8 @@ function Stages({ model, loadWindows, condition, load, signal, start, noise }: S
         <p className="mt-2 max-w-prose text-muted">
           {WINDOW} samples of drive-end acceleration, or{' '}
           {((WINDOW / SAMPLING_RATE) * 1000).toFixed(1)} ms at 12 kHz.{' '}
+          {condition === 'normal' &&
+            'CWRU recorded the normal bearing at 48 kHz, and we resampled it to 12 kHz. '}
           {noise === 0 && 'The vertical scale covers the whole held-out part of this recording.'}
         </p>
         <SignalPlot
@@ -57,10 +69,10 @@ function Stages({ model, loadWindows, condition, load, signal, start, noise }: S
             },
           ]}
           xRange={[start / SAMPLING_RATE, (start + WINDOW - 1) / SAMPLING_RATE]}
-          yRange={noise === 0 ? extent(samples, HELD_OUT.start) : undefined}
+          yRange={noise === 0 ? extent(samples, starts[0]) : undefined}
           xLabel="time in recording, s"
           yLabel="acceleration, g"
-          description={`${CONDITIONS[condition].label} at ${load} hp. ${describePosition(start)}.`}
+          description={`${CONDITIONS[condition].label} at ${load} hp. ${describePosition(start, starts)}.`}
         />
       </section>
       <ActivationMaps

@@ -8,31 +8,37 @@ type VerdictProps = { votes: Vote[]; predicted: Condition; truth: Condition; noi
 
 function Verdict({ votes, predicted, truth, noise }: VerdictProps) {
   const correct = predicted === truth
+  const voteCount = `${countVotes(votes, predicted)} of 3 votes`
   return (
     <div
       role="status"
-      className="sticky top-14 z-30 grid grid-cols-2 gap-x-6 gap-y-1 border-b border-ink bg-paper py-3 sm:grid-cols-[auto_auto_1fr] sm:gap-x-12"
+      className="sticky top-14 z-30 grid grid-cols-[1fr_auto] gap-x-4 border-b border-ink bg-paper py-1.5 text-sm md:grid-cols-[auto_auto_1fr] md:gap-x-12 md:py-3 md:text-base"
     >
-      <p>
-        <span className="block text-sm text-muted">Predicted</span>
-        <strong className="font-semibold sm:text-xl">
+      <p className="flex items-center md:block">
+        <span className="inline-block w-20 text-muted md:block md:w-auto md:text-sm">
+          Predicted
+        </span>
+        <strong className="font-semibold md:text-xl">
           <ClassName condition={predicted} />
         </strong>
       </p>
-      <p>
-        <span className="block text-sm text-muted">True class</span>
-        <strong className="font-semibold sm:text-xl">
+      <p className="self-center text-right md:hidden">{voteCount}</p>
+      <p className="flex items-center md:block">
+        <span className="inline-block w-20 text-muted md:block md:w-auto md:text-sm">
+          True class
+        </span>
+        <strong className="font-semibold md:text-xl">
           <ClassName condition={truth} />
         </strong>
       </p>
       <p
-        className={cn(
-          'col-span-2 self-end sm:col-span-1 sm:text-right',
-          !correct && 'font-semibold text-trace',
-        )}
+        className={cn('self-center text-right md:self-end', !correct && 'font-semibold text-trace')}
       >
-        {correct ? 'Correct' : 'The model is wrong here'}
-        {noise > 0 && ' with added noise'}, {countVotes(votes, predicted)} of 3 votes
+        <span className="md:hidden">{correct ? 'Correct' : 'Model is wrong'}</span>
+        <span className="hidden md:inline">
+          {correct ? 'Correct' : 'The model is wrong here'}
+          {noise > 0 && ' with added noise'}, {voteCount}
+        </span>
       </p>
     </div>
   )

@@ -6,7 +6,7 @@ import type { Model, TestWindow } from '@/lib/model/data'
 
 import Controls, { type Selection } from './controls'
 import LoadError from './load-error'
-import { HELD_OUT } from './position'
+import { placeWindow } from './position'
 import Stages from './stages'
 
 type BenchProps = {
@@ -19,12 +19,13 @@ type BenchProps = {
 }
 
 function Bench({ model, testWindows, condition, load, signal, onSelect }: BenchProps) {
-  const [start, setStart] = useState(HELD_OUT.start)
+  // Samples from the start of the held-out part
+  const [offset, setOffset] = useState(0)
   const [noise, setNoise] = useState(0)
   const loadWindows = testWindows.filter((item) => item.load === load)
-  const misread = loadWindows.filter(
-    (item) => item.condition === condition && item.predicted !== condition,
-  )
+  const windows = loadWindows.filter((item) => item.condition === condition)
+  const { starts, start } = placeWindow(offset, windows)
+  const misread = windows.filter((item) => item.predicted !== condition)
   const recording = `${condition}-${load}`
 
   return (
@@ -34,10 +35,11 @@ function Bench({ model, testWindows, condition, load, signal, onSelect }: BenchP
         load={load}
         trainingLoad={model.load}
         start={start}
+        starts={starts}
         noise={noise}
         misread={misread.map((item) => item.start)}
         onSelect={onSelect}
-        onStart={setStart}
+        onStart={(value) => setOffset(value - starts[0])}
         onNoise={setNoise}
       />
       <CatchBoundary
@@ -54,6 +56,7 @@ function Bench({ model, testWindows, condition, load, signal, onSelect }: BenchP
             load={load}
             signal={signal}
             start={start}
+            starts={starts}
             noise={noise}
           />
         </Suspense>

@@ -33,15 +33,13 @@ test.each(fixture)('matches scikit-learn on $recording at sample $start', (expec
   expect(Math.max(...errors)).toBeLessThan(1e-3)
 })
 
-test('gives the exported label for every held-out window of the training load', () => {
-  const windows = parseTestWindows(readJson('public/data/model/test-windows.json')).filter(
-    (item) => item.load === model.load,
-  )
+test('gives the exported label for every held-out window', () => {
+  const windows = parseTestWindows(readJson('public/data/model/test-windows.json'))
   const labels = windows.map(
     (item) => runModel(model, readWindow(`${item.condition}-${item.load}`, item.start)).predicted,
   )
 
-  expect(windows.length).toBe(276)
+  expect(windows.length).toBeGreaterThan(1000)
   expect(labels).toEqual(windows.map((item) => item.predicted))
 })
 

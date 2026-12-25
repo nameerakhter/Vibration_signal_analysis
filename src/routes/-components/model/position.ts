@@ -1,12 +1,16 @@
-/** The last 30 percent of each recording, which the pipeline keeps out of training. */
-export const HELD_OUT = { start: 84_000, end: 120_000 }
-const TEST_STRIDE = 512
-export const SCRUB_STEP = 64
-const TEST_WINDOWS = 69
-export const LAST_START = HELD_OUT.start + (TEST_WINDOWS - 1) * TEST_STRIDE
+import type { TestWindow } from '@/lib/model/data'
 
-export function describePosition(start: number) {
-  const index = (start - HELD_OUT.start) / TEST_STRIDE
-  if (Number.isInteger(index)) return `Test window ${index + 1} of ${TEST_WINDOWS}`
-  return `Between test windows ${Math.floor(index) + 1} and ${Math.ceil(index) + 1}`
+export const SCRUB_STEP = 64
+
+/** starts holds the first sample of every test window of one recording, in order. */
+export function describePosition(start: number, starts: number[]) {
+  const reached = starts.findLastIndex((item) => item <= start)
+  if (starts[reached] === start) return `Test window ${reached + 1} of ${starts.length}`
+  return `Between test windows ${reached + 1} and ${reached + 2}`
+}
+
+/** Keeps the distance from the start of the held-out part when the recording changes. */
+export function placeWindow(offset: number, windows: TestWindow[]) {
+  const starts = windows.map((item) => item.start)
+  return { starts, start: Math.min(starts[0] + offset, starts[starts.length - 1]) }
 }

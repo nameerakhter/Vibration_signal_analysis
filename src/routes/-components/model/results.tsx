@@ -10,25 +10,33 @@ type ResultsProps = { results: ResultsData }
 const LOAD_LABELS = ['0 hp', '1 hp', '2 hp', '3 hp']
 
 function Results({ results }: ResultsProps) {
-  const { loads, seeds, windows, classes, crossLoad } = results
+  const { loads, seeds, classes, crossLoad } = results
   const allSeeds = loads.flatMap((row) => row.cnnPca.seeds)
   const range: [number, number] = [Math.floor(Math.min(...allSeeds)), 100]
   const transfer = crossLoad.mean.flatMap((row, i) => row.filter((_, j) => i !== j))
   const crossLowest = Math.min(...crossLoad.mean.flat())
-  const largestGap = Math.max(
-    ...loads.map((row) => Math.abs(row.cnnPca.mean - row.untrainedCnn.mean)),
-  )
-  const activeFeatures = loads.flatMap((row) => row.activeFeatures)
-  const sparseRuns = activeFeatures.filter((count) => count < 100).length
+  const trainedWins = loads.filter((row) => row.cnnPca.mean > row.untrainedCnn.mean)
+  const untrainedWins = loads.filter((row) => row.cnnPca.mean < row.untrainedCnn.mean)
+  const [noLoad, ...otherLoads] = loads
 
   return (
     <>
       <h2 className="font-wide text-3xl sm:text-4xl">Results of the 2026 re-run</h2>
-      <p className="mt-4 max-w-prose text-muted">
-        We trained the method {seeds.length} times for each load, with a different random seed each
-        time. Every run uses {windows.train} training windows and {windows.test} test windows. The
-        deviation is the sample standard deviation over the {seeds.length} seeds.
-      </p>
+      <div className="mt-4 grid gap-x-16 gap-y-4 text-muted md:grid-cols-2">
+        <p className="max-w-prose">
+          We trained the method {seeds.length} times for each load, with a different random seed
+          each time. A run at 0 hp has {total(noLoad.windows.train)} training windows and{' '}
+          {total(noLoad.windows.test)} test windows, because its normal recording is shorter. A run
+          at any other load has {total(otherLoads[0].windows.train)} and{' '}
+          {total(otherLoads[0].windows.test)}. The deviation is the sample standard deviation over
+          the {seeds.length} seeds.
+        </p>
+        <p className="max-w-prose">
+          CWRU recorded the normal bearing at 48 kHz and the faulty bearings at 12 kHz. We resampled
+          the normal recordings to 12 kHz before anything else. Without this step, a model could
+          recognize the normal class by its sampling rate and not by its vibration.
+        </p>
+      </div>
 
       <h3 className="mt-12 text-xl">Accuracy when training and testing at the same load</h3>
       <table className="mt-4 w-full text-left text-sm sm:text-base">
@@ -44,7 +52,9 @@ function Results({ results }: ResultsProps) {
             </th>
             <th className="py-2 pr-3 text-right align-bottom font-semibold">2026 re-run, %</th>
             <th className="py-2 pr-3 text-right align-bottom font-semibold">Untrained CNN, %</th>
-            <th className="py-2 text-right align-bottom font-semibold">Published 2025, %</th>
+            <th className="py-2 text-right align-bottom font-semibold">
+              Published 2025, CNN with PCA, %
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -72,29 +82,37 @@ function Results({ results }: ResultsProps) {
         </p>
         <p className="max-w-prose">
           The untrained column is a baseline. Its convolutions keep their random starting weights,
-          there is no PCA, and the SVM uses C = 1. The two mean accuracies differ by less than{' '}
-          {Math.ceil(largestGap)} points, so these four classes are easy to separate under this
-          split. In {sparseRuns} of the {activeFeatures.length} trained networks, fewer than 100 of
-          the 1024 features respond to any training window.
+          there is no PCA, and the SVM uses C = 1. The trained method has the higher mean at{' '}
+          {listLoads(trainedWins)}, and the baseline has the higher mean at{' '}
+          {listLoads(untrainedWins)}. The two differ in training, in PCA and in C, so the table does
+          not show what PCA adds by itself.
+        </p>
+        <p className="max-w-prose">
+          The classes are not equal in size at 0 hp. Balanced accuracy gives each class the same
+          weight, and there it is{' '}
+          <span className="figures whitespace-nowrap">
+            {noLoad.balanced.mean.toFixed(2)} ± {noLoad.balanced.std.toFixed(2)} %
+          </span>
+          . At the other loads the classes are equal in size and both measures are the same.
         </p>
       </div>
 
       <h3 className="mt-16 text-xl">Which classes are confused</h3>
       <p className="mt-2 max-w-prose text-muted">
-        Mean number of test windows per seed, out of 69 for each class. Most errors are ball faults
-        read as normal.
+        Mean number of test windows per seed. Each row adds up to the number of test windows of that
+        class. Most errors are ball faults read as normal.
       </p>
       <div className="mt-6 grid gap-x-10 gap-y-10 sm:grid-cols-2 xl:grid-cols-4">
-        {loads.map(({ load, confusion }) => (
+        {loads.map(({ load, windows, confusion }) => (
           <MatrixTable
             key={load}
-            caption={`${load} hp`}
+            caption={`${load} hp, ${total(windows.test)} windows`}
             rowTitle="True"
             columnTitle="Predicted"
             labels={classes.map((condition) => CONDITIONS[condition].short)}
             values={confusion}
             format={(value) => (value === 0 ? '0' : value.toFixed(1))}
-            tint={(value) => (value === 0 ? 0 : 0.2 + (0.8 * value) / 69)}
+            tint={(value, row) => (value === 0 ? 0 : 0.2 + (0.8 * value) / windows.test[row])}
           />
         ))}
       </div>
@@ -150,4 +168,12 @@ function formatSummary({ mean, std }: { mean: number; std: number }) {
       <span className="block whitespace-nowrap text-muted sm:inline">± {std.toFixed(2)}</span>
     </>
   )
+}
+
+function listLoads(loads: ResultsData['loads']) {
+  return new Intl.ListFormat('en').format(loads.map((row) => `${row.load} hp`))
+}
+
+function total(counts: number[]) {
+  return counts.reduce((sum, count) => sum + count, 0)
 }

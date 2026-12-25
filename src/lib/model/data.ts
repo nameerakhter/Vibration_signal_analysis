@@ -58,12 +58,15 @@ const resultsSchema = z.object({
   label: z.string(),
   seeds: z.array(z.number()),
   versions: z.record(z.string(), z.string()),
-  windows: z.object({ train: z.number(), test: z.number() }),
   classes: z.array(conditionSchema),
   loads: z.array(
     z.object({
       load: z.number(),
+      /** Window count per class, in class order. */
+      windows: z.object({ train: z.array(z.number()), test: z.array(z.number()) }),
       cnnPca: summarySchema,
+      /** Balanced accuracy of cnnPca: the mean of the recall of each class. */
+      balanced: summarySchema,
       untrainedCnn: summarySchema,
       /** Per seed, as in the manifest. */
       activeFeatures: z.array(z.number()),

@@ -2,7 +2,7 @@
 
 import json
 
-from data import FILES, LOADS, PUBLIC, load_mat, read_signal
+from data import FILES, LOADS, PUBLIC, SOURCE_RATE, load_mat, read_signal
 
 # CWRU's nominal speed per load, for the files that carry no RPM variable
 NOMINAL_RPM = [1797, 1772, 1750, 1730]
@@ -15,7 +15,7 @@ def main():
         for load in LOADS:
             number = numbers[load]
             rpm = load_mat(number).get(f"X{number:03d}RPM")
-            signal = read_signal(number)
+            signal = read_signal(condition, load)
             signal.astype("<f4").tofile(target / f"{condition}-{load}.f32")
             index.append(
                 {
@@ -25,6 +25,7 @@ def main():
                     "cwruFile": number,
                     "rpm": NOMINAL_RPM[load] if rpm is None else int(rpm.item()),
                     "rpmSource": "nominal" if rpm is None else "recorded",
+                    "sourceRate": SOURCE_RATE[condition],
                     "samples": len(signal),
                 }
             )

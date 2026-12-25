@@ -7,6 +7,7 @@ import { fetchSignal } from '@/lib/recordings'
 import Bench from './-components/model/bench'
 import Limits from './-components/model/limits'
 import LoadError from './-components/model/load-error'
+import ModelChoice from './-components/model/model-choice'
 import Results from './-components/model/results'
 
 const searchSchema = z.object({
@@ -49,11 +50,14 @@ function Page() {
           }
         />
       </div>
+      <div className="mt-20 border-t border-rule pt-8">
+        <ModelChoice model={model} results={results} />
+      </div>
       <div className="mt-24 border-t border-ink pt-8">
         <Results results={results} />
       </div>
       <div className="mt-24 border-t border-ink pt-8">
-        <Limits />
+        <Limits results={results} />
       </div>
     </div>
   )

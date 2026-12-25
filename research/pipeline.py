@@ -8,7 +8,7 @@ import numpy as np
 import scipy
 import sklearn
 import torch
-from sklearn.metrics import confusion_matrix
+from sklearn.metrics import balanced_accuracy_score, confusion_matrix
 
 from data import CLASSES, LOADS, PUBLIC, windows
 from model import active_features, fit_classifier, untrained_cnn_accuracy
@@ -30,12 +30,15 @@ def main():
             "numpy": np.__version__,
             "scipy": scipy.__version__,
         },
-        "windows": {"train": len(windows(0, "train")[1]), "test": len(windows(0, "test")[1])},
         "classes": CLASSES,
         "loads": [
             {
                 "load": load,
+                "windows": {
+                    part: np.bincount(windows(load, part)[1]).tolist() for part in ("train", "test")
+                },
                 "cnnPca": summary(accuracy[load, :, load]),
+                "balanced": summary(np.array(runs[load]["balanced"])),
                 "untrainedCnn": summary(np.array(runs[load]["untrained"])),
                 "activeFeatures": runs[load]["active"],
                 "confusion": np.mean(runs[load]["confusion"], axis=0).tolist(),
@@ -51,7 +54,7 @@ def main():
     target.mkdir(exist_ok=True)
     (target / "results.json").write_text(json.dumps(results, indent=2))
     for row in results["loads"]:
-        for name in ("cnnPca", "untrainedCnn"):
+        for name in ("cnnPca", "balanced", "untrainedCnn"):
             print(row["load"], name, f"{row[name]['mean']:.2f} ± {row[name]['std']:.2f}")
     print(accuracy.mean(1).round(2))
 
@@ -60,7 +63,7 @@ def run_load(load: int) -> dict:
     torch.set_num_threads(2)
     x, y = windows(load, "train")
     tests = [windows(other, "test") for other in LOADS]
-    accuracy, confusion, untrained, active = [], [], [], []
+    accuracy, confusion, untrained, active, balanced = [], [], [], [], []
     for seed in SEEDS:
         classifier = fit_classifier(x, y, seed)
         predictions = [classifier.predict(x_test) for x_test, _ in tests]
@@ -68,6 +71,7 @@ def run_load(load: int) -> dict:
             [100 * float((p == y_test).mean()) for p, (_, y_test) in zip(predictions, tests)]
         )
         confusion.append(confusion_matrix(tests[load][1], predictions[load], labels=range(4)))
+        balanced.append(100 * float(balanced_accuracy_score(tests[load][1], predictions[load])))
         active.append(active_features(classifier, x))
         untrained.append(100 * untrained_cnn_accuracy(x, y, *tests[load], seed))
     return {
@@ -75,6 +79,7 @@ def run_load(load: int) -> dict:
         "confusion": confusion,
         "untrained": untrained,
         "active": active,
+        "balanced": balanced,
     }
 
 
