@@ -17,7 +17,7 @@ const searchSchema = z.object({
 
 export const Route = createFileRoute('/model')({
   validateSearch: searchSchema,
-  loaderDeps: ({ search: { condition = 'ball', load = 0 } }) => ({ condition, load }),
+  loaderDeps: ({ search: { condition = 'outer', load = 0 } }) => ({ condition, load }),
   loader: async ({ deps: { condition, load } }) => {
     const signal = fetchSignal(`${condition}-${load}`)
     return { condition, load, signal, ...(await fetchModelData()) }

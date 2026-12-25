@@ -1,6 +1,6 @@
 # Bearing fault pipeline, 2026 re-implementation
 
-This folder trains and tests the 1D CNN, PCA and SVM classifier behind the `/model` page. It is a new implementation in PyTorch and scikit-learn. It does not use the original 2024 weights. The 2024 code is in `original/`.
+This folder trains and tests the 1D CNN, PCA and SVM classifier behind the `/model` page. It is a new implementation in PyTorch and scikit-learn. It does not use the original 2024 weights. `original/` holds the 2024 Streamlit app and signal notebook. The 2024 training code is not in this repository.
 
 ## Run it
 
@@ -33,7 +33,7 @@ The CWRU server is slow and drops connections. `download.py` retries, and it kee
 5. Flatten to 1024 features and reduce them to 50 with PCA.
 6. Classify with an RBF SVM, C = 2 and gamma = scale.
 
-The CNN has no classification layer. Its loss is cross-entropy on the flattened features, divided by their sum. Features 0 to 3 therefore act as class scores during training.
+The CNN has no classification layer. Its loss is cross-entropy on the flattened features, divided by their sum. Features 0 to 3 therefore act as class scores during training. PyTorch flattens channel by channel, and Keras flattens time step by time step. A Keras version of this network would therefore train different features.
 
 The `untrainedCnn` baseline is a different model. Its convolutions keep their random starting weights, its pooling strides are 5, 3 and 3 with padding, it has no PCA, and its SVM uses C = 1.
 
