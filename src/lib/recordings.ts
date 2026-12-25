@@ -8,6 +8,9 @@ const recordingSchema = z.object({
   rpm: z.number(),
   /** Two CWRU files carry no RPM variable; those use the nominal speed for the load. */
   rpmSource: z.enum(['recorded', 'nominal']),
+  /** Rate of the CWRU file in Hz. The 48 kHz normal files are resampled to 12 kHz here. */
+  sourceRate: z.number(),
+  /** Samples at 12 kHz. normal-0 is a shorter recording: 60,985 samples, about 5 s. */
   samples: z.number(),
 })
 
@@ -21,7 +24,7 @@ export async function fetchRecordings(): Promise<Recording[]> {
   return z.array(recordingSchema).parse(await response.json())
 }
 
-/** Drive-end acceleration in g, 12 kHz, first 120,000 samples of the CWRU file. */
+/** Drive-end acceleration in g, at 12 kHz: up to the first 120,000 samples. */
 export function fetchSignal(id: string): Promise<Float32Array> {
   const cached = signals.get(id)
   if (cached) return cached
