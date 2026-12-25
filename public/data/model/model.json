@@ -1,0 +1,124 @@
+{
+  "label": "2026 re-run",
+  "seed": 4,
+  "load": 0,
+  "classes": [
+    "ball",
+    "inner",
+    "normal",
+    "outer"
+  ],
+  "gamma": 10.69766531321629,
+  "activationMax": [
+    0.44814810156822205,
+    0.37262293696403503,
+    0.2551424503326416
+  ],
+  "explainedVariance": [
+    0.7571410536766052,
+    0.03501695394515991
+  ],
+  "activeFeatures": 796,
+  "supportCounts": [
+    98,
+    25,
+    82,
+    37
+  ],
+  "length": 98144,
+  "arrays": {
+    "scalerMin": {
+      "shape": [
+        1024
+      ],
+      "offset": 0
+    },
+    "scalerMax": {
+      "shape": [
+        1024
+      ],
+      "offset": 1024
+    },
+    "conv1Weight": {
+      "shape": [
+        32,
+        1,
+        3
+      ],
+      "offset": 2048
+    },
+    "conv2Weight": {
+      "shape": [
+        64,
+        32,
+        3
+      ],
+      "offset": 2144
+    },
+    "conv3Weight": {
+      "shape": [
+        128,
+        64,
+        3
+      ],
+      "offset": 8288
+    },
+    "conv1Bias": {
+      "shape": [
+        32
+      ],
+      "offset": 32864
+    },
+    "conv2Bias": {
+      "shape": [
+        64
+      ],
+      "offset": 32896
+    },
+    "conv3Bias": {
+      "shape": [
+        128
+      ],
+      "offset": 32960
+    },
+    "pcaMean": {
+      "shape": [
+        1024
+      ],
+      "offset": 33088
+    },
+    "pcaComponents": {
+      "shape": [
+        50,
+        1024
+      ],
+      "offset": 34112
+    },
+    "supportVectors": {
+      "shape": [
+        242,
+        50
+      ],
+      "offset": 85312
+    },
+    "dualCoef": {
+      "shape": [
+        3,
+        242
+      ],
+      "offset": 97412
+    },
+    "intercept": {
+      "shape": [
+        6
+      ],
+      "offset": 98138
+    }
+  },
+  "accuracy": [
+    98.7551867219917,
+    99.27536231884058,
+    100.0,
+    99.63768115942028
+  ]
+}

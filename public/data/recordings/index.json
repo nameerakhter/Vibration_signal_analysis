@@ -1,0 +1,162 @@
+[
+  {
+    "id": "ball-0",
+    "condition": "ball",
+    "load": 0,
+    "cwruFile": 118,
+    "rpm": 1796,
+    "rpmSource": "recorded",
+    "sourceRate": 12000,
+    "samples": 120000
+  },
+  {
+    "id": "ball-1",
+    "condition": "ball",
+    "load": 1,
+    "cwruFile": 119,
+    "rpm": 1772,
+    "rpmSource": "recorded",
+    "sourceRate": 12000,
+    "samples": 120000
+  },
+  {
+    "id": "ball-2",
+    "condition": "ball",
+    "load": 2,
+    "cwruFile": 120,
+    "rpm": 1748,
+    "rpmSource": "recorded",
+    "sourceRate": 12000,
+    "samples": 120000
+  },
+  {
+    "id": "ball-3",
+    "condition": "ball",
+    "load": 3,
+    "cwruFile": 121,
+    "rpm": 1722,
+    "rpmSource": "recorded",
+    "sourceRate": 12000,
+    "samples": 120000
+  },
+  {
+    "id": "inner-0",
+    "condition": "inner",
+    "load": 0,
+    "cwruFile": 105,
+    "rpm": 1797,
+    "rpmSource": "recorded",
+    "sourceRate": 12000,
+    "samples": 120000
+  },
+  {
+    "id": "inner-1",
+    "condition": "inner",
+    "load": 1,
+    "cwruFile": 106,
+    "rpm": 1772,
+    "rpmSource": "recorded",
+    "sourceRate": 12000,
+    "samples": 120000
+  },
+  {
+    "id": "inner-2",
+    "condition": "inner",
+    "load": 2,
+    "cwruFile": 107,
+    "rpm": 1748,
+    "rpmSource": "recorded",
+    "sourceRate": 12000,
+    "samples": 120000
+  },
+  {
+    "id": "inner-3",
+    "condition": "inner",
+    "load": 3,
+    "cwruFile": 108,
+    "rpm": 1721,
+    "rpmSource": "recorded",
+    "sourceRate": 12000,
+    "samples": 120000
+  },
+  {
+    "id": "normal-0",
+    "condition": "normal",
+    "load": 0,
+    "cwruFile": 97,
+    "rpm": 1796,
+    "rpmSource": "recorded",
+    "sourceRate": 48000,
+    "samples": 60985
+  },
+  {
+    "id": "normal-1",
+    "condition": "normal",
+    "load": 1,
+    "cwruFile": 98,
+    "rpm": 1772,
+    "rpmSource": "nominal",
+    "sourceRate": 48000,
+    "samples": 120000
+  },
+  {
+    "id": "normal-2",
+    "condition": "normal",
+    "load": 2,
+    "cwruFile": 99,
+    "rpm": 1750,
+    "rpmSource": "nominal",
+    "sourceRate": 48000,
+    "samples": 120000
+  },
+  {
+    "id": "normal-3",
+    "condition": "normal",
+    "load": 3,
+    "cwruFile": 100,
+    "rpm": 1725,
+    "rpmSource": "recorded",
+    "sourceRate": 48000,
+    "samples": 120000
+  },
+  {
+    "id": "outer-0",
+    "condition": "outer",
+    "load": 0,
+    "cwruFile": 130,
+    "rpm": 1796,
+    "rpmSource": "recorded",
+    "sourceRate": 12000,
+    "samples": 120000
+  },
+  {
+    "id": "outer-1",
+    "condition": "outer",
+    "load": 1,
+    "cwruFile": 131,
+    "rpm": 1773,
+    "rpmSource": "recorded",
+    "sourceRate": 12000,
+    "samples": 120000
+  },
+  {
+    "id": "outer-2",
+    "condition": "outer",
+    "load": 2,
+    "cwruFile": 132,
+    "rpm": 1750,
+    "rpmSource": "recorded",
+    "sourceRate": 12000,
+    "samples": 120000
+  },
+  {
+    "id": "outer-3",
+    "condition": "outer",
+    "load": 3,
+    "cwruFile": 133,
+    "rpm": 1725,
+    "rpmSource": "recorded",
+    "sourceRate": 12000,
+    "samples": 120000
+  }
+]

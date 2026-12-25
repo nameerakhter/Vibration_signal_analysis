@@ -1,32 +1,48 @@
-<h1 style="color: blue;">CWRU Vibration Signal Explorer</h1> 
-This simple Streamlit app allows you to explore vibration signal data from the CWRU dataset. The app loads drive-end, fan-end, ball pass acceleration, and RPM data from the specified CWRU dataset folder. You can select a file, visualize information about the selected file, and plot the drive-end (DE) vibration signal.
-<br><br>
-<hr>
-<h3>This is the homescreen you will be greeted with as soon as you launch the app</h3>
-<img width="1280" alt="home" src="https://github.com/nameerakhter/Vibration_signal_analysis/assets/120779958/1957b7be-25b6-40a5-881e-f3e27a371bfa">
-<h3>As soon as you upload the dataset file you will be greeted with all the information of the data along with options to plot the Time domain and FFT of the data</h3>
-<img width="1280" alt="pic1" src="https://github.com/nameerakhter/Vibration_signal_analysis/assets/120779958/60d7482d-a32f-4ce8-8c58-049ce242a0f3">
-<h3>You will also be able to divided the data into segments and see the plot of individual segment</h3>
-<div style="display: flex; justify-content: space-between;">
-    <img width="400" alt="ss2" src="https://github.com/nameerakhter/Vibration_signal_analysis/assets/120779958/babd641e-e667-4dbe-a247-804d7f1e0764">
-    <img width="400" alt="ss3" src="https://github.com/nameerakhter/Vibration_signal_analysis/assets/120779958/0c984cda-86fe-4eb5-b690-f9d6b0efa265">
-</div>
+# Bearing fault investigation with a 1D CNN, PCA and SVM
 
- <h3>Usage</h3>
+Interactive companion to a paper on finding bearing faults from vibration signals. It runs on real recordings from the Case Western Reserve University (CWRU) Bearing Data Center. Everything runs in the browser, with no server and no database.
 
-1. Ensure you have the required libraries installed. You can install them using:
+![The study page: a section of the SKF 6205 bearing above a recording of an outer race fault](docs/study.jpg)
 
-    ```bash
-    pip install numpy os matplotlib scipy streamlit scikit-learn
-    ```
+> R. Kumar, R. S. Anand, M. N. Akhtar and R. Khanna, "An Improved Bearing Fault Investigation Scheme Using 1D CNN with PCA and SVM", IEEE IATMSI 2025. [doi:10.1109/iatmsi64286.2025.10985009](https://doi.org/10.1109/iatmsi64286.2025.10985009)
 
-2. Run the app with:
+## Pages
 
-    ```bash
-    streamlit run app.py
-    ```
+| Page                          | What you can do                                                                                                                                                             |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Study (`/`)                   | See how a defect becomes a repeating knock, listen to the signal, and read the method, the published results and their limits                                               |
+| Signal explorer (`/explorer`) | Inspect 16 real recordings or your own `.mat` or `.csv` file: time signal, spectrum, envelope spectrum, spectrogram and segments, with calculated defect frequencies marked |
+| Model (`/model`)              | Run the trained network on held-out data, see each layer respond, and compare it with the 2026 re-run                                                                       |
 
-3. Select a file from the sidebar to display information about the dataset.
+An uploaded file stays on your computer.
 
-4. Adjust the number of samples to plot using the input field in the sidebar.
+## Run it
 
+You need [Bun](https://bun.sh).
+
+```sh
+bun install
+bun run dev
+```
+
+`bun run check` formats, lints and checks types. `bun run test` runs the tests. `bun run build` writes the static site to `dist/`.
+
+## Deploy
+
+Import the repository at [vercel.com/new](https://vercel.com/new) and select Deploy. `vercel.json` has the settings. No environment variables are needed.
+
+## Repository
+
+| Path                                          | Content                                                                        |
+| --------------------------------------------- | ------------------------------------------------------------------------------ |
+| `src/`                                        | The site: React, TanStack Router, Tailwind CSS and Vite+                       |
+| `src/lib/dsp`, `src/lib/mat`, `src/lib/model` | Signal processing, MATLAB file reader and network inference in TypeScript      |
+| `research/`                                   | Python pipeline that trains the model and writes the results shown on the site |
+| `research/original/`                          | The 2024 Streamlit app and signal notebook                                     |
+| `public/data/`                                | Recordings at 12 kHz, the trained model and the results                        |
+
+The model on the site is a 2026 re-implementation. It does not use the 2024 weights. [research/README.md](research/README.md) has the method, the results and the limits.
+
+## Credit
+
+Recordings: [CWRU Bearing Data Center](https://engineering.case.edu/bearingdatacenter). The normal recordings are resampled from 48 kHz to 12 kHz to match the fault recordings.
