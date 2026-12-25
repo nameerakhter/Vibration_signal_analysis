@@ -67,15 +67,29 @@ function* elements(bytes: Uint8Array, start: number, littleEndian: boolean): Gen
 }
 
 function inflateElement(bytes: Uint8Array, littleEndian: boolean): Element | undefined {
-  let inflated: Uint8Array
+  let inflated: Uint8Array | undefined
   try {
     inflated = unzlibSync(bytes)
   } catch {
+    inflated = undefined
+  }
+  if (!inflated || adler32(inflated) !== viewOf(bytes).getUint32(bytes.length - 4)) {
     throw new SignalFileError(
       'A compressed variable in the file is damaged. Download or copy the file again.',
     )
   }
   return elements(inflated, 0, littleEndian).next().value ?? undefined
+}
+
+/** fflate does not compare the zlib checksum, so damaged data would pass as a signal. */
+function adler32(bytes: Uint8Array) {
+  let a = 1
+  let b = 0
+  for (let i = 0; i < bytes.length; i++) {
+    a = (a + bytes[i]) % 65521
+    b = (b + a) % 65521
+  }
+  return ((b << 16) | a) >>> 0
 }
 
 function readMatrix(bytes: Uint8Array, littleEndian: boolean): MatVariable | undefined {

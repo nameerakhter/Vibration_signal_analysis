@@ -12,6 +12,7 @@ type SourceControlsProps = {
   recordings: Recording[]
   file: SignalFile | null
   source: Source | undefined
+  comparison: Source | undefined
   reading: boolean
   fileError: string | null
   onFile: (file: File) => void
@@ -21,6 +22,7 @@ export function SourceControls({
   recordings,
   file,
   source,
+  comparison,
   reading,
   fileError,
   onFile,
@@ -68,6 +70,12 @@ export function SourceControls({
         <option value="">Nothing</option>
         <RecordingOptions recordings={recordings} />
       </SelectField>
+      {(source?.isRateInferred || comparison?.isRateInferred) && (
+        <Hint>
+          CWRU does not state the sampling rate of the normal recordings. This page uses 48 kHz: at
+          that rate their mains line is at 360 Hz, as in the fault recordings.
+        </Hint>
+      )}
     </Group>
   )
 }

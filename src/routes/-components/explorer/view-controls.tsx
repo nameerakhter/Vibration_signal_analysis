@@ -101,7 +101,7 @@ export function ViewControls({ source, visible }: ViewControlsProps) {
             unit={inSeconds ? 's' : 'Hz'}
             value={visible[1]}
             min={visible[0]}
-            max={inSeconds ? Number.MAX_SAFE_INTEGER : nyquist}
+            max={inSeconds ? Number.MAX_SAFE_INTEGER : Math.max(nyquist, 24_000)}
             step={inSeconds ? 0.1 : 50}
             onCommit={(to) => update({ from: visible[0], to })}
           />

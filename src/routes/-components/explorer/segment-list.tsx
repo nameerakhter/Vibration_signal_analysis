@@ -20,7 +20,7 @@ type SegmentListProps = {
 
 export function SegmentList({ segments, xRange, top, unit, color, onOpen }: SegmentListProps) {
   const span = xRange[1] - xRange[0]
-  const marks = ticks(xRange, 6).map((value) => ({
+  const marks = ticks(xRange, 4).map((value) => ({
     value,
     left: `${((value - xRange[0]) / span) * 100}%`,
   }))

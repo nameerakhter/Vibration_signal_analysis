@@ -88,10 +88,18 @@ describe('envelope', () => {
     const bpfo = faultFrequencies(1796).outer
     const outer = envelopePeak('outer-0')
     expect(Math.abs(outer.frequency - bpfo) / bpfo).toBeLessThan(0.01)
-    const normal = envelopePeak('normal-0')
+    const normal = envelopePeak('normal-0', 48_000)
     expect(Math.abs(normal.frequency - bpfo) / bpfo).toBeGreaterThan(0.02)
   })
 })
+
+test.each(['normal-0', 'normal-1', 'normal-2', 'normal-3'])(
+  '%s was sampled at 48 kHz: its mains line is at 360 Hz',
+  (id) => {
+    const spectrum = amplitudeSpectrum(recording(id), 48_000, 'hann')
+    expect(largestPeak(spectrum, 340, 380)?.frequency).toBeCloseTo(360, 0)
+  },
+)
 
 test('segments cover the signal without gaps', () => {
   const parts = splitIntoSegments(
@@ -123,10 +131,14 @@ function near(value: number): unknown {
   return expect.closeTo(value, 9)
 }
 
-function envelopePeak(id: string) {
-  const file = readFileSync(`public/data/recordings/${id}.f32`)
-  const x = new Float32Array(new Uint8Array(file).buffer)
-  const peak = largestPeak(amplitudeSpectrum(envelope(x, FS, [2000, 5000]), FS, 'hann'), 5, 500)
+function envelopePeak(id: string, fs = FS) {
+  const spectrum = amplitudeSpectrum(envelope(recording(id), fs, [2000, 5000]), fs, 'hann')
+  const peak = largestPeak(spectrum, 5, 500)
   if (!peak) throw new Error('no peak')
   return peak
+}
+
+function recording(id: string) {
+  const file = readFileSync(`public/data/recordings/${id}.f32`)
+  return new Float32Array(new Uint8Array(file).buffer)
 }

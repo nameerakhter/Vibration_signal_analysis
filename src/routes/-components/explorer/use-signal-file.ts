@@ -4,6 +4,7 @@ import { SignalFileError } from '@/lib/mat/read-mat'
 import { readSignalFile, type SignalFile } from '@/lib/mat/signal-file'
 
 import { LOCAL_FILE } from './search'
+import { likelySamplingRate } from './source'
 import { useExplorerSearch } from './use-explorer-search'
 
 /** Opens a file in memory only. A failed file leaves the current signal in place. */
@@ -17,9 +18,11 @@ export function useSignalFile() {
     setReading(true)
     setError(null)
     try {
-      setFile(await readSignalFile(picked))
+      const next = await readSignalFile(picked)
+      setFile(next)
       update({
         rec: LOCAL_FILE,
+        fs: likelySamplingRate(next),
         channel: undefined,
         rpm: undefined,
         start: 0,

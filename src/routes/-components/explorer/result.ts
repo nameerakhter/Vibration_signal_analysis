@@ -13,18 +13,21 @@ export type Result = {
   plotUnit: string
 }
 
-/** Default range on screen. */
+/** Default end of the envelope axis, in Hz. */
 const ENVELOPE_VIEW = 500
 
+/** Without a zoom, spectra end at the lowest Nyquist frequency, where every signal has data. */
 export function visibleRange(results: Result[], { from, to }: Pick<Search, 'from' | 'to'>) {
   const domains = results.map(domain)
   const full: PlotRange = [
     Math.min(...domains.map((range) => range[0])),
     Math.max(...domains.map((range) => range[1])),
   ]
+  const isTime = 'start' in results[0].analysis.plot
+  const sharedEnd = isTime ? full[1] : Math.min(...domains.map((range) => range[1]))
   const start = Math.max(full[0], from ?? full[0])
   const isEnvelope = results[0].analysis.plot.view === 'envelope'
-  const end = Math.min(full[1], to ?? (isEnvelope ? Math.max(ENVELOPE_VIEW, start * 2) : full[1]))
+  const end = Math.min(full[1], to ?? (isEnvelope ? Math.max(ENVELOPE_VIEW, start * 2) : sharedEnd))
   return end > start ? ([start, end] as PlotRange) : full
 }
 

@@ -34,6 +34,9 @@ describe('readMat', () => {
     expect(() => readMat(textBuffer('MATLAB 7.3 MAT-file'.padEnd(200)))).toThrow('7.3')
     expect(() => readMat(textBuffer('a,b,c'.padEnd(200)))).toThrow('not a MATLAB file')
     expect(() => readMat(fixture('plain').slice(0, 600))).toThrow('ends before')
+    const damaged = new Uint8Array(fixture('compressed'))
+    damaged[300] ^= 0x10
+    expect(() => readMat(damaged.buffer)).toThrow('damaged')
   })
 })
 

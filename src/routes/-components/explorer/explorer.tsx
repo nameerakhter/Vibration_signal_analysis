@@ -53,6 +53,7 @@ export function Explorer({ recordings, primary, comparison }: ExplorerProps) {
               recordings={recordings}
               file={file}
               source={source}
+              comparison={other}
               reading={reading}
               fileError={error}
               onFile={openFile}

@@ -29,11 +29,9 @@ export type Analysis = {
   statistics: Statistics
   duration: number
   dominant?: { frequency: number; amplitude: number }
-  milliseconds: number
 }
 
 export function analyze(request: AnalysisRequest): Analysis {
-  const began = performance.now()
   const { samples, fs, win } = request
   const rawSpectrum = amplitudeSpectrum(samples, fs, win)
   return {
@@ -41,7 +39,6 @@ export function analyze(request: AnalysisRequest): Analysis {
     statistics: statistics(samples),
     duration: samples.length / fs,
     dominant: largestPeak(rawSpectrum),
-    milliseconds: performance.now() - began,
   }
 }
 
