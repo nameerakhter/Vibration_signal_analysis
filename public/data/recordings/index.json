@@ -6,6 +6,7 @@
     "cwruFile": 118,
     "rpm": 1796,
     "rpmSource": "recorded",
+    "sourceRate": 12000,
     "samples": 120000
   },
   {
@@ -15,6 +16,7 @@
     "cwruFile": 119,
     "rpm": 1772,
     "rpmSource": "recorded",
+    "sourceRate": 12000,
     "samples": 120000
   },
   {
@@ -24,6 +26,7 @@
     "cwruFile": 120,
     "rpm": 1748,
     "rpmSource": "recorded",
+    "sourceRate": 12000,
     "samples": 120000
   },
   {
@@ -33,6 +36,7 @@
     "cwruFile": 121,
     "rpm": 1722,
     "rpmSource": "recorded",
+    "sourceRate": 12000,
     "samples": 120000
   },
   {
@@ -42,6 +46,7 @@
     "cwruFile": 105,
     "rpm": 1797,
     "rpmSource": "recorded",
+    "sourceRate": 12000,
     "samples": 120000
   },
   {
@@ -51,6 +56,7 @@
     "cwruFile": 106,
     "rpm": 1772,
     "rpmSource": "recorded",
+    "sourceRate": 12000,
     "samples": 120000
   },
   {
@@ -60,6 +66,7 @@
     "cwruFile": 107,
     "rpm": 1748,
     "rpmSource": "recorded",
+    "sourceRate": 12000,
     "samples": 120000
   },
   {
@@ -69,6 +76,7 @@
     "cwruFile": 108,
     "rpm": 1721,
     "rpmSource": "recorded",
+    "sourceRate": 12000,
     "samples": 120000
   },
   {
@@ -78,7 +86,8 @@
     "cwruFile": 97,
     "rpm": 1796,
     "rpmSource": "recorded",
-    "samples": 120000
+    "sourceRate": 48000,
+    "samples": 60985
   },
   {
     "id": "normal-1",
@@ -87,6 +96,7 @@
     "cwruFile": 98,
     "rpm": 1772,
     "rpmSource": "nominal",
+    "sourceRate": 48000,
     "samples": 120000
   },
   {
@@ -96,6 +106,7 @@
     "cwruFile": 99,
     "rpm": 1750,
     "rpmSource": "nominal",
+    "sourceRate": 48000,
     "samples": 120000
   },
   {
@@ -105,6 +116,7 @@
     "cwruFile": 100,
     "rpm": 1725,
     "rpmSource": "recorded",
+    "sourceRate": 48000,
     "samples": 120000
   },
   {
@@ -114,6 +126,7 @@
     "cwruFile": 130,
     "rpm": 1796,
     "rpmSource": "recorded",
+    "sourceRate": 12000,
     "samples": 120000
   },
   {
@@ -123,6 +136,7 @@
     "cwruFile": 131,
     "rpm": 1773,
     "rpmSource": "recorded",
+    "sourceRate": 12000,
     "samples": 120000
   },
   {
@@ -132,6 +146,7 @@
     "cwruFile": 132,
     "rpm": 1750,
     "rpmSource": "recorded",
+    "sourceRate": 12000,
     "samples": 120000
   },
   {
@@ -141,6 +156,7 @@
     "cwruFile": 133,
     "rpm": 1725,
     "rpmSource": "recorded",
+    "sourceRate": 12000,
     "samples": 120000
   }
 ]
