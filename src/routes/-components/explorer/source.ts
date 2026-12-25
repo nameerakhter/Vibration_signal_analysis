@@ -5,12 +5,6 @@ import type { Recording } from '@/lib/recordings'
 
 import { MAX_SAMPLES, MIN_SAMPLES, SEARCH_DEFAULTS, type Search } from './search'
 
-/**
- * CWRU gives no rate for the normal files (97 to 100). At 48 kHz the mains line that the other
- * files show at 360 Hz is at 360 Hz here too, and the shaft line agrees with the RPM.
- */
-const NORMAL_SAMPLING_RATE = 48_000
-
 export type Source = {
   /** For file names. */
   id: string
@@ -21,8 +15,8 @@ export type Source = {
   unit: string
   rpm?: number
   rpmNote: string
-  /** True for a rate that the data shows but its publisher does not state. */
-  isRateInferred: boolean
+  /** Rate of the original file, when the samples here were resampled from it. */
+  resampledFrom?: number
 }
 
 export function recordingTitle({ condition, load }: Recording) {
@@ -30,7 +24,7 @@ export function recordingTitle({ condition, load }: Recording) {
 }
 
 export function bundledSource(recording: Recording, samples: Samples, typedRpm?: number): Source {
-  const { id, cwruFile, rpm, rpmSource } = recording
+  const { id, cwruFile, rpm, rpmSource, sourceRate } = recording
   const fileNote =
     rpmSource === 'recorded' ? 'From the file' : 'Nominal for this load; not in the file'
   return {
@@ -38,11 +32,11 @@ export function bundledSource(recording: Recording, samples: Samples, typedRpm?:
     title: recordingTitle(recording),
     detail: `CWRU file ${cwruFile}, drive end`,
     samples,
-    fs: recording.condition === 'normal' ? NORMAL_SAMPLING_RATE : SAMPLING_RATE,
+    fs: SAMPLING_RATE,
     unit: 'g',
     rpm: typedRpm ?? rpm,
     rpmNote: typedRpm ? 'Typed by you' : fileNote,
-    isRateInferred: recording.condition === 'normal',
+    resampledFrom: sourceRate === SAMPLING_RATE ? undefined : sourceRate,
   }
 }
 
@@ -62,17 +56,18 @@ export function fileSource(file: SignalFile, search: Search): Source {
       : rpm
         ? 'From the file'
         : 'The file has no RPM. Type the shaft speed to place the markers.',
-    isRateInferred: false,
   }
 }
 
+/** CWRU gives no rate for its normal files (97 to 100). Their mains and shaft lines fit 48 kHz. */
+export function isNormalFile({ channels }: SignalFile) {
+  return channels.every((channel) => /^X(097|098|099|100)_/.test(channel.name))
+}
+
 /** First guess for a CWRU file; the reader can change it. Other files keep the current rate. */
-export function likelySamplingRate(
-  { defaultChannel }: SignalFile,
-  current: Search['fs'],
-): Search['fs'] {
-  if (!/^X\d+_/.test(defaultChannel)) return current
-  return /^X(097|098|099|100)_/.test(defaultChannel) ? NORMAL_SAMPLING_RATE : SAMPLING_RATE
+export function likelySamplingRate(file: SignalFile, current: Search['fs']): Search['fs'] {
+  if (isNormalFile(file)) return 48_000
+  return /^X\d+_/.test(file.defaultChannel) ? SAMPLING_RATE : current
 }
 
 export function fileChannel(file: SignalFile, { channel }: Search) {
@@ -83,9 +78,10 @@ export function fileChannel(file: SignalFile, { channel }: Search) {
   )
 }
 
-/** The part of the signal under study, moved inside the signal when the link asks for more. */
+/** The part of the signal under study. A start past the end moves back, so that the count still fits. */
 export function selectedRange(length: number, { start, count }: Pick<Search, 'start' | 'count'>) {
-  const first = Math.min(start, Math.max(0, length - MIN_SAMPLES))
+  const isInside = start <= length - MIN_SAMPLES
+  const first = isInside ? start : Math.max(0, length - (count ?? length))
   return { start: first, count: Math.min(count ?? length, length - first, MAX_SAMPLES) }
 }
 

@@ -98,6 +98,7 @@ async function resultFor(source: Source, tag: Result['tag'], settings: Settings)
     fs: source.fs,
     startTime: range.start / source.fs,
   })
+  const span: Result['span'] = [range.start / source.fs, (range.start + range.count) / source.fs]
   const plotUnit = settings.scale === 'raw' ? source.unit : 'normalized'
-  return { tag, source, analysis, plotUnit }
+  return { tag, source, analysis, span, plotUnit }
 }

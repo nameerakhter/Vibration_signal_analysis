@@ -33,6 +33,7 @@ export function PlotPane(props: PlotPaneProps) {
         <span className="font-semibold">{source.title}</span>
         <span className="text-xs font-normal tracking-normal text-muted">
           {source.detail}, {source.fs / 1000} kHz
+          {showTag && `, ${result.span[0].toFixed(2)} to ${result.span[1].toFixed(2)} s`}
           {plot.view === 'envelope' && `, band ${plot.band[0]} to ${plot.band[1]} Hz`}
           {segment && `, segment ${search.segment} from ${segment.startTime.toFixed(3)} s`}
         </span>

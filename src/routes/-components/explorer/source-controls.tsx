@@ -5,7 +5,7 @@ import type { Recording } from '@/lib/recordings'
 import { Group, Hint, NumberField, SelectField } from './fields'
 import { OpenFileButton } from './open-file-button'
 import { FILE_SAMPLING_RATES, LOCAL_FILE } from './search'
-import { fileChannel, recordingTitle, type Source } from './source'
+import { fileChannel, isNormalFile, recordingTitle, type Source } from './source'
 import { useExplorerSearch } from './use-explorer-search'
 
 type SourceControlsProps = {
@@ -28,6 +28,7 @@ export function SourceControls({
   onFile,
 }: SourceControlsProps) {
   const [search, update] = useExplorerSearch()
+  const resampled = [source, comparison].find((item) => item?.resampledFrom)
   return (
     <Group title="Source">
       <SelectField
@@ -70,10 +71,10 @@ export function SourceControls({
         <option value="">Nothing</option>
         <RecordingOptions recordings={recordings} />
       </SelectField>
-      {(source?.isRateInferred || comparison?.isRateInferred) && (
+      {resampled?.resampledFrom && (
         <Hint>
-          CWRU does not state the sampling rate of the normal recordings. This page uses 48 kHz: at
-          that rate their mains line is at 360 Hz, as in the fault recordings.
+          The normal recordings come from {resampled.resampledFrom / 1000} kHz files. They are
+          resampled to {resampled.fs / 1000} kHz here, to match the fault recordings.
         </Hint>
       )}
     </Group>
@@ -136,7 +137,11 @@ function FileControls({ file }: { file: SignalFile }) {
           </option>
         ))}
       </SelectField>
-      <Hint>The file does not store its sampling rate. Check that this one is right.</Hint>
+      <Hint>
+        {isNormalFile(file)
+          ? 'CWRU does not state the rate of its normal files. Their mains and shaft lines fit 48 kHz.'
+          : 'The file does not store its sampling rate. Check that this one is right.'}
+      </Hint>
     </>
   )
 }

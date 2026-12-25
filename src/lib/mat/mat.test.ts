@@ -80,7 +80,7 @@ describe.runIf(existsSync(CWRU_DIR))('original CWRU files', () => {
   })
 
   test.each([
-    ['97', 'normal-0'],
+    ['131', 'outer-1'],
     ['105', 'inner-0'],
     ['118', 'ball-0'],
     ['130', 'outer-0'],

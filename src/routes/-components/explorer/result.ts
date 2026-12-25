@@ -9,6 +9,8 @@ export type Result = {
   tag: 'A' | 'B'
   source: Source
   analysis: Analysis
+  /** First and last moment of the analyzed part, in seconds. */
+  span: [number, number]
   /** Unit of the plotted values; the readings always use source.unit. */
   plotUnit: string
 }
