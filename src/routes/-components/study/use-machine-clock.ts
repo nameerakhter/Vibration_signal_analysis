@@ -1,34 +1,38 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 
-export const SLOWDOWN = 200
+import { SLOWDOWN } from './kinematics'
 
-/** Machine time in seconds, SLOWDOWN times slower than real time. Stops off screen. */
-export function useMachineClock(playing: boolean, start: number, end: number) {
-  const [seconds, setSeconds] = useState(start)
-  const [visible, setVisible] = useState(true)
-  const figure = useRef<HTMLDivElement>(null)
-
-  useEffect(function trackVisibility() {
-    if (!figure.current) return
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting))
-    observer.observe(figure.current)
-    return () => observer.disconnect()
-  }, [])
+/** Machine time in seconds. It follows the animation on `turning` and stops when `chart` is off screen. */
+export function useMachineClock(
+  turning: React.RefObject<HTMLElement | null>,
+  chart: React.RefObject<HTMLElement | null>,
+  running: boolean,
+) {
+  const [seconds, setSeconds] = useState(0)
 
   useEffect(
-    function runClock() {
-      if (!playing || !visible) return
-      let previous = performance.now()
-      let frame = requestAnimationFrame(function tick(now) {
-        const elapsed = Math.max(0, Math.min(now - previous, 100)) / 1000 / SLOWDOWN
-        previous = now
-        setSeconds((current) => (current + elapsed > end ? start : current + elapsed))
+    function followAnimation() {
+      if (!chart.current) return
+      const animation = turning.current?.getAnimations()[0]
+      let frame = 0
+      const read = () => setSeconds(Number(animation?.currentTime ?? 0) / 1000 / SLOWDOWN)
+      const tick = () => {
+        read()
         frame = requestAnimationFrame(tick)
+      }
+      const observer = new IntersectionObserver(([entry]) => {
+        cancelAnimationFrame(frame)
+        if (entry.isIntersecting && running) tick()
+        else read()
       })
-      return () => cancelAnimationFrame(frame)
+      observer.observe(chart.current)
+      return () => {
+        observer.disconnect()
+        cancelAnimationFrame(frame)
+      }
     },
-    [playing, visible, start, end],
+    [turning, chart, running],
   )
 
-  return { seconds: seconds > end ? start : seconds, figure }
+  return seconds
 }

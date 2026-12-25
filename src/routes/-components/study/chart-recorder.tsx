@@ -1,4 +1,4 @@
-import { use } from 'react'
+import { use, useMemo, useRef } from 'react'
 
 import SignalPlot, { type PlotRange } from '@/components/signal-plot'
 import { extent } from '@/components/signal-plot/scale'
@@ -6,30 +6,45 @@ import { CONDITIONS, SAMPLING_RATE } from '@/lib/bearing'
 
 import { strikeRate, strikesBetween, strongestPeak } from './kinematics'
 import type { StudyRecording } from './study-data'
+import { useMachineClock } from './use-machine-clock'
 
-export const WINDOW_SECONDS = 0.06
+const WINDOW_SECONDS = 0.06
 
-type ChartRecorderProps = { recording: StudyRecording; seconds: number; className: string }
+type ChartRecorderProps = {
+  recording: StudyRecording
+  /** The turning part of the drawing. The chart reads its time. */
+  turning: React.RefObject<HTMLElement | null>
+  running: boolean
+  className: string
+}
 
-function ChartRecorder({ recording, seconds, className }: ChartRecorderProps) {
+function ChartRecorder({ recording, turning, running, className }: ChartRecorderProps) {
   const signal = use(recording.signal)
   const { label, color } = CONDITIONS[recording.condition]
   const rate = strikeRate(recording.condition, recording.rpm)
-  const from = seconds - WINDOW_SECONDS
-  const anchor = strongestPeak(signal, WINDOW_SECONDS * SAMPLING_RATE, SAMPLING_RATE)
+  const chart = useRef<HTMLDivElement>(null)
+  const elapsed = useMachineClock(turning, chart, running)
+  const from = elapsed % (recording.samples / SAMPLING_RATE - WINDOW_SECONDS)
+  const seconds = from + WINDOW_SECONDS
+  const anchor = useMemo(
+    () => strongestPeak(signal, WINDOW_SECONDS * SAMPLING_RATE, SAMPLING_RATE),
+    [signal],
+  )
   const strikes = rate ? strikesBetween(from, seconds, anchor, rate) : []
 
   return (
-    <SignalPlot
-      series={[{ y: signal, step: 1000 / SAMPLING_RATE, color }]}
-      xRange={[from * 1000, seconds * 1000]}
-      yRange={symmetricRange(signal)}
-      xLabel="Time in the recording (ms)"
-      yLabel="Acceleration (g)"
-      markers={strikes.map((time) => ({ x: time * 1000, label: '', color: 'var(--color-ink)' }))}
-      description={`Drive-end acceleration, ${label}, 60 milliseconds at a time${rate ? ', with predicted strikes marked' : ''}.`}
-      className={className}
-    />
+    <div ref={chart}>
+      <SignalPlot
+        series={[{ y: signal, step: 1000 / SAMPLING_RATE, color }]}
+        xRange={[from * 1000, seconds * 1000]}
+        yRange={symmetricRange(signal)}
+        xLabel="Time in the recording (ms)"
+        yLabel="Acceleration (g)"
+        markers={strikes.map((time) => ({ x: time * 1000, label: '', color: 'var(--color-ink)' }))}
+        description={`Drive-end acceleration, ${label}, 60 milliseconds at a time${rate ? ', with predicted strikes marked' : ''}.`}
+        className={className}
+      />
+    </div>
   )
 }
 

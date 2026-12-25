@@ -68,9 +68,12 @@ function SignalPlot({
     const context = element?.getContext('2d')
     if (!element || !context || plotWidth <= 0 || plotHeight <= 0) return
     const ratio = window.devicePixelRatio || 1
-    element.width = Math.round(size.width * ratio)
-    element.height = Math.round(size.height * ratio)
-    context.scale(ratio, ratio)
+    const width = Math.round(size.width * ratio)
+    const height = Math.round(size.height * ratio)
+    if (element.width !== width) element.width = width
+    if (element.height !== height) element.height = height
+    context.setTransform(ratio, 0, 0, ratio, 0, 0)
+    context.clearRect(0, 0, size.width, size.height)
     draw(context, {
       series,
       markers,
