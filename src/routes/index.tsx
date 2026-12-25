@@ -24,7 +24,7 @@ function Page() {
       </Apparatus>
       <div className="mx-auto max-w-[88rem] space-y-24 px-4 pt-24 pb-24 sm:px-8 lg:space-y-36 lg:pt-32">
         <WhyBearings data={data} />
-        <Method recording={data.outer} />
+        <Method data={data} />
         <Results />
         <Limits />
         <Colophon />

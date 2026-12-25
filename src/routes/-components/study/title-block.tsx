@@ -22,6 +22,9 @@ function TitleBlock() {
         <Link to="/explorer" className="underline underline-offset-4 hover:text-trace">
           Open the signal explorer
         </Link>
+        <Link to="/model" className="underline underline-offset-4 hover:text-trace">
+          Run the model
+        </Link>
       </p>
     </>
   )

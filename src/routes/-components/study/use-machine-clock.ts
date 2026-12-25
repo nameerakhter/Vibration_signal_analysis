@@ -30,5 +30,5 @@ export function useMachineClock(playing: boolean, start: number, end: number) {
     [playing, visible, start, end],
   )
 
-  return { seconds, figure }
+  return { seconds: seconds > end ? start : seconds, figure }
 }

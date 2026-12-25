@@ -3,10 +3,13 @@ import { use } from 'react'
 import { extent } from '@/components/signal-plot/scale'
 import { cn } from '@/lib/utils'
 
-import type { StudyRecording } from './study-data'
+import type { StudyData } from './study-data'
 import Trace from './trace'
-import { SAMPLES, SPLIT, STRIDE, WINDOW, windowStarts } from './windows'
+import { countWindows, splitAt, STRIDE, trainingRange, WINDOW, windowStarts } from './windows'
 
+/** The samples of the outer race recording, which this figure draws. */
+const SAMPLES = 120_000
+const SPLIT = splitAt(SAMPLES)
 const TRAIN_STARTS = windowStarts(0, SPLIT)
 const TEST_STARTS = windowStarts(SPLIT, SAMPLES)
 const SHOWN_WINDOWS = [...TRAIN_STARTS.slice(-3), ...TEST_STARTS.slice(0, 3)]
@@ -19,10 +22,13 @@ const inZoom = (sample: number) => ((sample - ZOOM_FROM) / (ZOOM_TO - ZOOM_FROM)
 const format = (value: number) => value.toLocaleString('en')
 
 /** Recording, split, windows and scaling, each row an enlargement of the row above. */
-function SplitFigure({ recording }: { recording: StudyRecording }) {
-  const signal = use(recording.signal)
+function SplitFigure({ data }: { data: StudyData }) {
+  const signal = use(data.outer.signal)
+  const signals = [use(data.normal.signal), use(data.ball.signal), use(data.inner.signal), signal]
   const [min, max] = extent(signal)
-  const [windowMin, windowMax] = extent(signal, SPLIT, SPLIT + WINDOW)
+  const range = trainingRange(signals)
+  const atThisLoad = countWindows(Object.values(data))
+  const atFullLength = countWindows(Array.from({ length: 4 }, () => ({ samples: SAMPLES })))
   const parts = [
     { name: 'Train', from: 0, to: SPLIT, windows: TRAIN_STARTS.length, tone: 'text-ink' },
     { name: 'Test', from: SPLIT, to: SAMPLES, windows: TEST_STARTS.length, tone: 'text-trace' },
@@ -87,33 +93,57 @@ function SplitFigure({ recording }: { recording: StudyRecording }) {
       </div>
       <p className="max-w-[72ch] text-sm text-muted">
         Windows of {format(WINDOW)} samples start every {STRIDE} samples. No window crosses the
-        split; the last {UNUSED} training samples stay unused. Over four classes this gives{' '}
-        {TRAIN_STARTS.length * 4} training windows and {TEST_STARTS.length * 4} test windows.
+        split, and the last {UNUSED} training samples stay unused. At 1, 2 and 3 hp the four
+        recordings give {atFullLength.train} training and {atFullLength.test} test windows. At 0 hp
+        the normal recording is shorter, so the counts are {atThisLoad.train} and {atThisLoad.test}.
       </p>
 
       <Enlarge from={inZoom(SPLIT)} to={inZoom(SPLIT + WINDOW)} />
 
-      <div className="relative border-y border-dashed border-muted text-trace">
-        <div className="h-28">
-          <Trace
-            signal={signal}
-            from={SPLIT}
-            to={SPLIT + WINDOW}
-            low={windowMin}
-            high={windowMax}
-          />
-        </div>
-        <span className="figures absolute top-0 left-0 bg-paper pr-2 text-xs text-ink">max</span>
-        <span className="figures absolute bottom-0 left-0 bg-paper pr-2 text-xs text-ink">min</span>
+      <div className="relative h-36 text-trace">
+        <RangeBand range={range} low={min} high={max} />
+        <Trace
+          signal={signal}
+          from={SPLIT}
+          to={SPLIT + WINDOW}
+          low={min}
+          high={max}
+          className="relative"
+        />
       </div>
       <p className="mt-2 max-w-[72ch] text-sm text-muted">
-        The first test window, after min-max scaling to a fixed range.
+        The first test window. The grey band is the range that the training windows of all four
+        classes reach at each of the {format(WINDOW)} positions. Min-max scaling maps this band to 0
+        to 1, position by position.
       </p>
     </div>
   )
 }
 
 export default SplitFigure
+
+type RangeBandProps = {
+  range: { low: Float32Array; high: Float32Array }
+  low: number
+  high: number
+}
+
+function RangeBand({ range, low, high }: RangeBandProps) {
+  const point = (value: number, index: number) =>
+    `${index} ${((100 * (high - value)) / (high - low)).toFixed(1)}`
+  const top = Array.from(range.high, point)
+  const bottom = Array.from(range.low, point).reverse()
+  return (
+    <svg
+      aria-hidden
+      viewBox={`0 0 ${WINDOW - 1} 100`}
+      preserveAspectRatio="none"
+      className="absolute inset-0 size-full"
+    >
+      <path d={`M${[...top, ...bottom].join('L')}Z`} fill="var(--color-rule)" />
+    </svg>
+  )
+}
 
 function Dimension({ className }: { className: string }) {
   return (

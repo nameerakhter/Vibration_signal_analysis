@@ -8,6 +8,8 @@ type ControlsProps = {
   running: boolean
   onToggleRunning: () => void
   soundStatus: 'stopped' | 'playing' | 'failed'
+  /** Real length of the recording. */
+  soundSeconds: number
   onToggleSound: () => void
 }
 
@@ -19,6 +21,7 @@ function Controls({
   running,
   onToggleRunning,
   soundStatus,
+  soundSeconds,
   onToggleSound,
 }: ControlsProps) {
   return (
@@ -58,7 +61,7 @@ function Controls({
           ) : (
             <Volume2 size={16} aria-hidden />
           )}
-          {soundStatus === 'playing' ? 'Stop the sound' : 'Play 10 s as sound'}
+          {soundStatus === 'playing' ? 'Stop the sound' : `Play ${soundSeconds} s as sound`}
         </button>
       </div>
     </div>

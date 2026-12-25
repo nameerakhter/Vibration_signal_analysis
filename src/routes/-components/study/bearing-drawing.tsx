@@ -29,16 +29,13 @@ function BearingDrawing({ condition, pose, strikes }: BearingDrawingProps) {
       stroke="var(--color-ink)"
       strokeWidth={1.5}
     >
-      <defs>
-        <Hatch id="hatch-outer" angle={45} />
-        <Hatch id="hatch-inner" angle={-45} />
-      </defs>
-
-      <path d={ring(RADII.outerRace, RADII.outside)} fill="url(#hatch-outer)" fillRule="evenodd" />
+      <path d={OUTER_HATCH} transform="rotate(45)" strokeWidth={1} opacity={0.55} />
+      <circle r={RADII.outside} />
       <circle r={RADII.outerRace} {...race('outer')} />
 
       <g transform={`rotate(${pose.shaft})`}>
-        <path d={ring(RADII.bore, RADII.innerRace)} fill="url(#hatch-inner)" fillRule="evenodd" />
+        <path d={INNER_HATCH} transform="rotate(-45)" strokeWidth={1} opacity={0.55} />
+        <circle r={RADII.bore} />
         <circle r={RADII.innerRace} {...race('inner')} />
         {condition === 'inner' && (
           <Defect surface={RADII.innerRace} into={-1} color={color} strikes={strikes} />
@@ -84,6 +81,10 @@ const DEFECT_PLACE: Record<Condition, string> = {
   outer: "The defect is on the outer race at 6 o'clock and does not move.",
 }
 
+const HATCH_GAP = 26
+const OUTER_HATCH = hatch(RADII.outerRace, RADII.outside)
+const INNER_HATCH = hatch(RADII.bore, RADII.innerRace)
+
 const CAGE_WEB = webPath(RADII.pitch - 34, RADII.pitch + 34)
 
 type DefectProps = {
@@ -116,24 +117,19 @@ function Defect({ surface, into, color, strikes }: DefectProps) {
   )
 }
 
-function Hatch({ id, angle }: { id: string; angle: number }) {
-  return (
-    <pattern
-      id={id}
-      width={26}
-      height={26}
-      patternUnits="userSpaceOnUse"
-      patternTransform={`rotate(${angle})`}
-    >
-      <rect width={2.6} height={26} fill="var(--color-ink)" stroke="none" opacity={0.55} />
-    </pattern>
-  )
-}
-
-function ring(inner: number, outer: number) {
-  return [inner, outer]
-    .map((r) => `M${r} 0A${r} ${r} 0 1 1 ${-r} 0A${r} ${r} 0 1 1 ${r} 0Z`)
-    .join('')
+/** Parallel section lines, cut where they leave the ring. */
+function hatch(inner: number, outer: number) {
+  const lines: string[] = []
+  for (let x = HATCH_GAP / 2 - outer; x < outer; x += HATCH_GAP) {
+    const far = Math.sqrt(outer ** 2 - x ** 2)
+    if (Math.abs(x) >= inner) {
+      lines.push(`M${x} ${-far}V${far}`)
+    } else {
+      const near = Math.sqrt(inner ** 2 - x ** 2)
+      lines.push(`M${x} ${-far}V${-near}M${x} ${near}V${far}`)
+    }
+  }
+  return lines.join('')
 }
 
 /** The cage bar between one ball and the next. */

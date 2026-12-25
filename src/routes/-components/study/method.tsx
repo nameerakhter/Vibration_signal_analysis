@@ -1,21 +1,27 @@
+import { Link } from '@tanstack/react-router'
+
 import FigureCaption from './figure-caption'
 import NetworkFigure from './network-figure'
 import Section from './section'
 import SignalBoundary from './signal-boundary'
 import SplitFigure from './split-figure'
-import type { StudyRecording } from './study-data'
+import type { StudyData } from './study-data'
 
-function Method({ recording }: { recording: StudyRecording }) {
+function Method({ data }: { data: StudyData }) {
   return (
     <Section
       id="method"
-      title="From ten seconds of vibration to one of four classes"
+      title="From a vibration recording to one of four classes"
       intro={
         <>
           <p>
-            Each motor load has four recordings, one per condition. Each recording is cut in time:
-            the first 70% trains the model and the last 30% tests it. Only then is each part cut
-            into overlapping windows.
+            This is the pipeline as re-implemented in 2026. The{' '}
+            <Link to="/model" className="underline underline-offset-4 hover:text-trace">
+              Model page
+            </Link>{' '}
+            runs it. Each motor load has four recordings, one per condition. Each recording is cut
+            in time: the first 70% trains the model and the last 30% tests it. Only then is each
+            part cut into overlapping windows.
           </p>
           <p>
             The order matters. Neighbouring windows share half of their samples. If the windows were
@@ -30,16 +36,16 @@ function Method({ recording }: { recording: StudyRecording }) {
       }
     >
       <figure className="mt-14">
-        <SignalBoundary resetKey={recording.loadKey} className="h-[43.5rem] sm:h-[41rem]">
-          <SplitFigure recording={recording} />
+        <SignalBoundary resetKey={data.outer.loadKey} className="h-[51rem] sm:h-[46rem]">
+          <SplitFigure data={data} />
         </SignalBoundary>
         <NetworkFigure />
         <FigureCaption label="Figure 3" className="mt-10">
-          The first three traces are real: CWRU file {recording.cwruFile}, outer race fault, 0 hp.
+          The first three traces are real: CWRU file {data.outer.cwruFile}, outer race fault, 0 hp.
           Each line in a convolution stage is one filter, so the stages show 32, 64 and 128 lines.
           Their lengths only indicate that pooling shortens the sequence. The block diagram in the
-          paper shows two convolution stages, with 32 and 64 filters. The code has a third stage
-          with 128 filters, and this figure follows the code.
+          paper shows two convolution stages. The re-run uses three, and this figure follows the
+          re-run.
         </FigureCaption>
       </figure>
     </Section>

@@ -63,6 +63,7 @@ function Apparatus({ data, children }: ApparatusProps) {
           running={running}
           onToggleRunning={() => setRunning(!running)}
           soundStatus={sound.status}
+          soundSeconds={Math.round(recording.samples / SAMPLING_RATE)}
           onToggleSound={() =>
             sound.status === 'playing' ? sound.stop() : void sound.play(recording.signal)
           }
@@ -82,7 +83,8 @@ function Apparatus({ data, children }: ApparatusProps) {
               {condition !== 'normal' &&
                 'The defect is 0.007 wide and 0.011 deep, drawn to scale inside the circle. '}
               The cage thickness and the direction of rotation are our choice. Below it, CWRU file{' '}
-              {recording.cwruFile}, recorded at {recording.rpm.toLocaleString('en')} rpm and 0 hp.
+              {recording.cwruFile}, recorded at {recording.rpm.toLocaleString('en')} rpm and 0 hp.{' '}
+              {recording.sourceRate !== SAMPLING_RATE && 'It is resampled from 48 kHz to 12 kHz. '}
               Drawing and recording both run {SLOWDOWN} times slower than the machine.
             </FigureCaption>
             <p className="max-w-[72ch] text-sm text-muted">

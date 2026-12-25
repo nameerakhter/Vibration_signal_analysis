@@ -24,7 +24,7 @@ function Colophon() {
             <Link to="/model" className={`inline-block py-1 font-wide text-xl ${LINK}`}>
               Model
             </Link>
-            <p>The classification pipeline, step by step.</p>
+            <p>The 2026 re-run of the pipeline, running in your browser.</p>
           </li>
         </ul>
       }
@@ -53,7 +53,8 @@ function Colophon() {
             <a className={LINK} href="https://engineering.case.edu/bearingdatacenter">
               Case Western Reserve University Bearing Data Center
             </a>
-            . This site uses the first 120,000 drive-end samples of each file.
+            . This site uses up to the first 120,000 drive-end samples of each file, at 12 kHz. CWRU
+            recorded the normal files at 48 kHz, so they are resampled.
           </p>
         </div>
       </div>

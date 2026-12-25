@@ -23,10 +23,10 @@ function ResultsTable() {
         <tr className="border-t border-ink">
           <td />
           <th scope="colgroup" colSpan={3} className={cn('pt-2 text-right font-semibold', GAP)}>
-            CNN alone
+            CNN
           </th>
           <th scope="colgroup" colSpan={3} className={cn('pt-2 text-right font-semibold', GAP)}>
-            CNN with PCA<span className="hidden sm:inline"> and SVM</span>
+            CNN with PCA
           </th>
         </tr>
         <tr className="border-b border-ink text-xs sm:text-sm">

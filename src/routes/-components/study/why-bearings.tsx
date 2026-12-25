@@ -41,10 +41,11 @@ function WhyBearings({ data }: { data: StudyData }) {
           ))}
         </div>
         <FigureCaption label="Figure 2" className="mt-5">
-          The first 60 ms of four recordings at 0 hp, all on one vertical scale. RMS and peak are
-          computed in your browser from all 120,000 samples of each recording. By RMS, the ball
-          fault is the closest to the normal bearing. The published results show the same pair being
-          confused most often.
+          The first 60 ms of four recordings at 0 hp, all on one vertical scale. The normal
+          recording is resampled from 48 kHz to 12 kHz. RMS and peak are computed in your browser
+          from the whole recording, which is {seconds(data.normal)} s for normal and{' '}
+          {seconds(data.outer)} s for the others. By RMS, the ball fault is the closest to the
+          normal bearing. The published results show the same pair being confused most often.
         </FigureCaption>
       </figure>
     </Section>
@@ -122,6 +123,10 @@ function Panel({ recording }: { recording: StudyRecording }) {
       </dl>
     </div>
   )
+}
+
+function seconds(recording: StudyRecording) {
+  return Math.round(recording.samples / SAMPLING_RATE)
 }
 
 function measure(signal: Float32Array) {

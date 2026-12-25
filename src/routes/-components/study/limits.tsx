@@ -12,8 +12,8 @@ function Limits() {
           <h3 className="text-xl">The test set holds no new bearing</h3>
           <p>
             For each class, the training and test windows come from the same recording of the same
-            physical bearing. The time split keeps samples apart. It does not test the method on a
-            bearing it has never met.
+            physical bearing. The 2026 re-run splits each recording by time, which keeps the samples
+            apart. That still does not test the method on a bearing it has never met.
           </p>
           <p>
             This is a known problem with the CWRU data.{' '}

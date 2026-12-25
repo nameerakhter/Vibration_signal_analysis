@@ -32,11 +32,11 @@ function ResultsFigure() {
       <div className="flex flex-wrap gap-x-8 gap-y-2 text-sm">
         <span className="flex items-center gap-2">
           <span className="size-3 rounded-full border-2 border-ink bg-paper" />
-          CNN alone
+          CNN
         </span>
         <span className="flex items-center gap-2">
           <span className="size-3 rounded-full bg-trace" />
-          CNN with PCA and SVM
+          CNN with PCA
         </span>
       </div>
       <div className="mt-8 grid gap-x-10 gap-y-12 lg:grid-cols-3">
@@ -96,14 +96,14 @@ function Row({ load, pair, digits }: { load: number; pair: Pair; digits: number 
           className="absolute top-1/2 -translate-y-1/2 bg-paper px-1"
           style={{ right: `calc(100% - ${position(pair.cnn)} + 9px)` }}
         >
-          <span className="sr-only">CNN alone </span>
+          <span className="sr-only">CNN </span>
           {pair.cnn.toFixed(digits)}
         </span>
         <span
           className="absolute top-1/2 -translate-y-1/2 bg-paper px-1 font-medium"
           style={{ left: `calc(${position(pair.cnnPca)} + 9px)` }}
         >
-          <span className="sr-only">With PCA and SVM </span>
+          <span className="sr-only">CNN with PCA </span>
           {pair.cnnPca.toFixed(digits)}
         </span>
       </div>
