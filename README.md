@@ -16,17 +16,16 @@ This simple Streamlit app allows you to explore vibration signal data from the C
 
 1. Ensure you have the required libraries installed. You can install them using:
 
-    ```bash
-    pip install numpy os matplotlib scipy streamlit scikit-learn
-    ```
+   ```bash
+   pip install numpy os matplotlib scipy streamlit scikit-learn
+   ```
 
 2. Run the app with:
 
-    ```bash
-    streamlit run app.py
-    ```
+   ```bash
+   streamlit run app.py
+   ```
 
 3. Select a file from the sidebar to display information about the dataset.
 
 4. Adjust the number of samples to plot using the input field in the sidebar.
-

@@ -1,0 +1,84 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+
+@theme {
+  --font-sans: 'Archivo Variable', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+
+  --color-paper: #f3f5f5;
+  --color-sheet: #fbfcfc;
+  --color-ink: #14191d;
+  --color-muted: #56616a;
+  --color-rule: #cdd4d7;
+  --color-grid: #e2e7e9;
+
+  /* firebrick: the trace colour of the original 2024 plots */
+  --color-trace: #b22222;
+
+  --color-normal: #3f6c8f;
+  --color-ball: #a86c12;
+  --color-inner: #6b4c9a;
+  --color-outer: #b22222;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    scrollbar-color: var(--color-muted) var(--color-paper);
+  }
+  body {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    line-height: 1.08;
+    font-weight: 560;
+    letter-spacing: -0.02em;
+  }
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-trace);
+    outline-offset: 3px;
+  }
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Display voice: Archivo at its widest cut, like engraved instrument plates */
+@utility font-wide {
+  font-stretch: 118%;
+}
+
+/* Every measured value uses this */
+@utility figures {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
