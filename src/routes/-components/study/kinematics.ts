@@ -10,23 +10,16 @@ export const RADII = {
   ball: BEARING.ballDiameter * 500,
 }
 
+/** The machine is drawn and charted this many times slower than it runs. */
+export const SLOWDOWN = 200
+
 /** The defect starts here, under the first ball. 90 degrees is 6 o'clock in SVG. */
 export const START_ANGLE = 90
 
-export type Pose = {
-  /** Degrees turned since the start, clockwise. Ball spin is relative to the cage. */
-  shaft: number
-  cage: number
-  ballSpin: number
-}
-
-export function poseAt(seconds: number, rpm: number): Pose {
+/** Turns per second, clockwise. Ball spin is relative to the cage. */
+export function turnRates(rpm: number) {
   const frequencies = faultFrequencies(rpm)
-  return {
-    shaft: 360 * frequencies.shaft * seconds,
-    cage: 360 * frequencies.cage * seconds,
-    ballSpin: -360 * (frequencies.ball / 2) * seconds,
-  }
+  return { shaft: frequencies.shaft, cage: frequencies.cage, ballSpin: -frequencies.ball / 2 }
 }
 
 export function strikeRate(condition: Condition, rpm: number): number | null {

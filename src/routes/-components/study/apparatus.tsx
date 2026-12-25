@@ -1,16 +1,15 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { BEARING, type Condition, faultFrequencies, SAMPLING_RATE } from '@/lib/bearing'
 
 import BearingDrawing from './bearing-drawing'
-import ChartRecorder, { WINDOW_SECONDS } from './chart-recorder'
+import ChartRecorder from './chart-recorder'
 import Controls from './controls'
 import DimensionLabels from './dimension-labels'
 import FigureCaption from './figure-caption'
-import { poseAt, strikeRate } from './kinematics'
+import { SLOWDOWN, strikeRate } from './kinematics'
 import SignalBoundary from './signal-boundary'
 import type { StudyData } from './study-data'
-import { SLOWDOWN, useMachineClock } from './use-machine-clock'
 import { useSignalSound } from './use-signal-sound'
 
 type ApparatusProps = React.PropsWithChildren<{ data: StudyData }>
@@ -22,13 +21,8 @@ function Apparatus({ data, children }: ApparatusProps) {
   const [condition, setCondition] = useState<Condition>('outer')
   const [running, setRunning] = useState(prefersMotion)
   const recording = data[condition]
-  const { seconds, figure } = useMachineClock(
-    running,
-    WINDOW_SECONDS,
-    recording.samples / SAMPLING_RATE,
-  )
+  const turning = useRef<HTMLDivElement>(null)
   const sound = useSignalSound()
-  const rate = strikeRate(condition, recording.rpm)
 
   const selectCondition = (next: Condition) => {
     setCondition(next)
@@ -36,7 +30,7 @@ function Apparatus({ data, children }: ApparatusProps) {
   }
 
   return (
-    <div ref={figure} className="[--d:100vw] lg:[--d:max(34rem,min(58vw,46rem,84svh))]">
+    <div className="[--d:100vw] lg:[--d:max(34rem,min(58vw,46rem,84svh))]">
       <div className="relative overflow-hidden border-b border-ink lg:min-h-[calc(var(--d)*0.745)]">
         <div className="mx-auto max-w-[88rem] px-4 sm:px-8">
           <div className="relative z-10 py-8 lg:w-[calc(100%-var(--d)-4rem)] lg:py-10">
@@ -47,8 +41,9 @@ function Apparatus({ data, children }: ApparatusProps) {
           <div className="@container relative ml-auto size-(--d) lg:mt-[calc(var(--d)*-0.262)] lg:mr-14">
             <BearingDrawing
               condition={condition}
-              pose={poseAt(seconds, recording.rpm)}
-              strikes={rate && rate * seconds}
+              rpm={recording.rpm}
+              running={running}
+              turning={turning}
             />
             <Rates condition={condition} rpm={recording.rpm} />
             <DimensionLabels />
@@ -70,7 +65,12 @@ function Apparatus({ data, children }: ApparatusProps) {
         />
         <figure>
           <SignalBoundary resetKey={recording.loadKey} className={RECORDER_HEIGHT}>
-            <ChartRecorder recording={recording} seconds={seconds} className={RECORDER_HEIGHT} />
+            <ChartRecorder
+              recording={recording}
+              turning={turning}
+              running={running}
+              className={RECORDER_HEIGHT}
+            />
           </SignalBoundary>
           <div className="mt-4 grid gap-x-10 gap-y-3 lg:grid-cols-2">
             <FigureCaption label="Figure 1">

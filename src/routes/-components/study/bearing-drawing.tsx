@@ -1,74 +1,106 @@
 import { BEARING, CONDITIONS, type Condition } from '@/lib/bearing'
+import { cn } from '@/lib/utils'
 
-import { type Pose, RADII, START_ANGLE } from './kinematics'
+import { RADII, SLOWDOWN, START_ANGLE, strikeRate, turnRates } from './kinematics'
 
 type BearingDrawingProps = {
   condition: Condition
-  pose: Pose
-  /** Strikes since the start. The fraction tells how long ago the last one was. */
-  strikes: number | null
+  rpm: number
+  running: boolean
+  /** Receives the shaft, whose animation is the clock of the whole figure. */
+  turning: React.RefObject<HTMLDivElement | null>
 }
 
 const HALF = 1040
+const CAGE_HALF_WIDTH = 34
+const CAGE_EDGE = RADII.pitch + CAGE_HALF_WIDTH
 const BALL_ANGLES = Array.from({ length: BEARING.balls }, (_, i) => (i * 360) / BEARING.balls)
 const CAGE_HALF_ANGLE = 180 / BEARING.balls
 const BALL_HALF_ANGLE = (Math.asin(RADII.ball / RADII.pitch) * 180) / Math.PI
 
-/** Units are thousandths of an inch, so every length below is a real one. */
-function BearingDrawing({ condition, pose, strikes }: BearingDrawingProps) {
-  const color = CONDITIONS[condition].color
-  const race = (part: Condition) => part === condition && { stroke: color, strokeWidth: 3 }
+/**
+ * Units are thousandths of an inch, so every length below is a real one.
+ * Each moving part is its own layer with a CSS animation, so the browser turns it on the GPU
+ * and scrolling never waits for a repaint.
+ */
+function BearingDrawing({ condition, rpm, running, turning }: BearingDrawingProps) {
+  const rates = turnRates(rpm)
+  const race = (part: Condition) =>
+    part === condition && { stroke: CONDITIONS[condition].color, strokeWidth: 3 }
+  const defect = (part: DefectPart) => (
+    <Defect part={part} rate={strikeRate(part, rpm)} visible={part === condition} />
+  )
 
   return (
-    <svg
-      viewBox={`${-HALF} ${-HALF} ${2 * HALF} ${2 * HALF}`}
+    <div
       role="img"
       aria-label={`Section through the ${BEARING.name} bearing with ${BEARING.balls} balls. ${DEFECT_PLACE[condition]}`}
-      className="size-full overflow-visible [&_circle]:[vector-effect:non-scaling-stroke] [&_line]:[vector-effect:non-scaling-stroke] [&_path]:[vector-effect:non-scaling-stroke]"
-      fill="none"
-      stroke="var(--color-ink)"
-      strokeWidth={1.5}
+      className={cn('relative size-full', !running && '**:[animation-play-state:paused]')}
     >
-      <path d={OUTER_HATCH} transform="rotate(45)" strokeWidth={1} opacity={0.55} />
-      <circle r={RADII.outside} />
-      <circle r={RADII.outerRace} {...race('outer')} />
+      <Disc radius={HALF}>
+        <Lines radius={HALF}>
+          <path d={OUTER_HATCH} transform="rotate(45)" strokeWidth={1} opacity={0.55} />
+          <circle r={RADII.outside} />
+          <circle r={RADII.outerRace} {...race('outer')} />
+          <circle
+            r={RADII.pitch}
+            stroke="var(--color-muted)"
+            strokeWidth={1}
+            strokeDasharray="14 4 3 4"
+          />
+        </Lines>
+      </Disc>
 
-      <g transform={`rotate(${pose.shaft})`}>
-        <path d={INNER_HATCH} transform="rotate(-45)" strokeWidth={1} opacity={0.55} />
-        <circle r={RADII.bore} />
-        <circle r={RADII.innerRace} {...race('inner')} />
-        {condition === 'inner' && (
-          <Defect surface={RADII.innerRace} into={-1} color={color} strikes={strikes} />
-        )}
-      </g>
+      <Disc radius={RADII.innerRace}>
+        <div ref={turning} className={TURNING} style={turn(rates.shaft)}>
+          <Lines radius={RADII.innerRace}>
+            <path d={INNER_HATCH} transform="rotate(-45)" strokeWidth={1} opacity={0.55} />
+            <circle r={RADII.bore} />
+            <circle r={RADII.innerRace} {...race('inner')} />
+          </Lines>
+          {defect('inner')}
+        </div>
+      </Disc>
 
-      <circle
-        r={RADII.pitch}
-        stroke="var(--color-muted)"
-        strokeWidth={1}
-        strokeDasharray="14 4 3 4"
-      />
+      <Disc radius={CAGE_EDGE}>
+        <div className={TURNING} style={turn(rates.cage)}>
+          <Lines radius={CAGE_EDGE}>
+            {BALL_ANGLES.map((angle) => (
+              <path
+                key={angle}
+                d={CAGE_WEB}
+                transform={`rotate(${angle})`}
+                fill="var(--color-rule)"
+                strokeWidth={1}
+              />
+            ))}
+          </Lines>
+          {BALL_ANGLES.map((angle, index) => (
+            <div key={angle} className="absolute inset-0" style={{ rotate: `${angle}deg` }}>
+              <Disc radius={RADII.ball} within={CAGE_EDGE} below={RADII.pitch}>
+                <div className={TURNING} style={turn(rates.ballSpin)}>
+                  <Lines radius={RADII.ball}>
+                    <circle
+                      r={RADII.ball}
+                      fill="var(--color-sheet)"
+                      {...(index === 0 && race('ball'))}
+                    />
+                    <path
+                      d={`M0 ${-RADII.ball}V${RADII.ball}M-22 0H22`}
+                      stroke="var(--color-muted)"
+                      strokeWidth={1}
+                    />
+                  </Lines>
+                  {index === 0 && defect('ball')}
+                </div>
+              </Disc>
+            </div>
+          ))}
+        </div>
+      </Disc>
 
-      <g transform={`rotate(${pose.cage})`}>
-        {BALL_ANGLES.map((angle, index) => (
-          <g key={angle} transform={`rotate(${angle})`}>
-            <path d={CAGE_WEB} fill="var(--color-rule)" strokeWidth={1} />
-            <g transform={`translate(0 ${RADII.pitch}) rotate(${pose.ballSpin})`}>
-              <circle r={RADII.ball} fill="var(--color-sheet)" {...(index === 0 && race('ball'))} />
-              <line y1={-RADII.ball} y2={RADII.ball} stroke="var(--color-muted)" strokeWidth={1} />
-              <line x1={-22} x2={22} stroke="var(--color-muted)" strokeWidth={1} />
-              {condition === 'ball' && index === 0 && (
-                <Defect surface={RADII.ball} into={-1} color={color} strikes={strikes} />
-              )}
-            </g>
-          </g>
-        ))}
-      </g>
-
-      {condition === 'outer' && (
-        <Defect surface={RADII.outerRace} into={1} color={color} strikes={strikes} />
-      )}
-    </svg>
+      <Disc radius={RADII.outerRace}>{defect('outer')}</Disc>
+    </div>
   )
 }
 
@@ -85,35 +117,107 @@ const HATCH_GAP = 26
 const OUTER_HATCH = hatch(RADII.outerRace, RADII.outside)
 const INNER_HATCH = hatch(RADII.bore, RADII.innerRace)
 
-const CAGE_WEB = webPath(RADII.pitch - 34, RADII.pitch + 34)
+const CAGE_WEB = webPath(RADII.pitch - CAGE_HALF_WIDTH, CAGE_EDGE)
 
-type DefectProps = {
-  /** Distance from the local origin to the damaged surface, towards 6 o'clock. */
-  surface: number
-  /** 1 cuts away from the origin, -1 cuts towards it. */
-  into: 1 | -1
-  color: string
-  strikes: number | null
+const TURNING = 'absolute inset-0 animate-[turn_linear_infinite]'
+
+/** The style of a part that turns `rate` times per machine second. */
+function turn(rate: number): React.CSSProperties {
+  return {
+    animationDuration: `${SLOWDOWN / Math.abs(rate)}s`,
+    animationDirection: rate < 0 ? 'reverse' : 'normal',
+  }
 }
+
+type DiscProps = React.PropsWithChildren<{
+  radius: number
+  /** Radius of the parent disc. */
+  within?: number
+  /** Distance from the parent's centre to this one, towards 6 o'clock. */
+  below?: number
+}>
+
+/** A square around a circle of the drawing, so that its children turn about the right centre. */
+function Disc({ radius, within = HALF, below = 0, children }: DiscProps) {
+  const percent = (units: number) => `${(units / (2 * within)) * 100}%`
+  return (
+    <div
+      className="absolute"
+      style={{
+        width: percent(2 * radius),
+        height: percent(2 * radius),
+        left: percent(within - radius),
+        top: percent(within - radius + below),
+      }}
+    >
+      {children}
+    </div>
+  )
+}
+
+function Lines({ radius, children }: React.PropsWithChildren<{ radius: number }>) {
+  return (
+    <svg
+      aria-hidden
+      viewBox={`${-radius} ${-radius} ${2 * radius} ${2 * radius}`}
+      className="absolute inset-0 size-full overflow-visible [&_*]:[vector-effect:non-scaling-stroke]"
+      fill="none"
+      stroke="var(--color-ink)"
+      strokeWidth={1.5}
+    >
+      {children}
+    </svg>
+  )
+}
+
+type DefectPart = Exclude<Condition, 'normal'>
+type DefectProps = { part: DefectPart; rate: number | null; visible: boolean }
 
 const DEFECT_WIDTH = 7
 const DEFECT_DEPTH = 11
+const RING = 52
+const STRIKE_RING = 122
 
-function Defect({ surface, into, color, strikes }: DefectProps) {
-  const age = strikes === null ? 1 : strikes - Math.floor(strikes)
+/** `into` 1 cuts away from the centre of the part, -1 cuts towards it. */
+const DEFECT_SURFACE = {
+  outer: { surface: RADII.outerRace, into: 1 },
+  inner: { surface: RADII.innerRace, into: -1 },
+  ball: { surface: RADII.ball, into: -1 },
+}
+
+/**
+ * Always mounted, so that its strikes keep time with the turning parts. Hidden with opacity,
+ * because browsers run animations inside `visibility: hidden` on the main thread.
+ */
+function Defect({ part, rate, visible }: DefectProps) {
+  const { surface, into } = DEFECT_SURFACE[part]
+  const { color } = CONDITIONS[part]
   return (
-    <g transform={`translate(0 ${surface})`}>
-      <rect
-        x={-DEFECT_WIDTH / 2}
-        y={into === 1 ? 0 : -DEFECT_DEPTH}
-        width={DEFECT_WIDTH}
-        height={DEFECT_DEPTH}
-        fill={color}
-        stroke="none"
-      />
-      <circle r={52} stroke={color} strokeWidth={2} />
-      <circle r={52 + 70 * age} stroke={color} strokeWidth={2} opacity={(1 - age) ** 2} />
-    </g>
+    <div className={cn('absolute inset-0', !visible && 'opacity-0')}>
+      <Disc radius={STRIKE_RING} within={surface} below={surface}>
+        <Lines radius={STRIKE_RING}>
+          <rect
+            x={-DEFECT_WIDTH / 2}
+            y={into === 1 ? 0 : -DEFECT_DEPTH}
+            width={DEFECT_WIDTH}
+            height={DEFECT_DEPTH}
+            fill={color}
+            stroke="none"
+          />
+          <circle r={RING} stroke={color} strokeWidth={2} />
+        </Lines>
+        {rate && (
+          <div
+            className="absolute inset-0 animate-[strike_linear_infinite]"
+            style={{ animationDuration: `${SLOWDOWN / rate}s` }}
+          >
+            <Lines radius={STRIKE_RING}>
+              <circle r={STRIKE_RING} stroke={color} strokeWidth={2} />
+            </Lines>
+          </div>
+        )}
+      </Disc>
+    </div>
   )
 }
 

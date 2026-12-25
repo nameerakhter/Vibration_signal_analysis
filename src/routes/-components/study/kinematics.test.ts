@@ -2,10 +2,19 @@ import { expect, test } from 'vite-plus/test'
 
 import { BEARING, faultFrequencies } from '@/lib/bearing'
 
-import { poseAt, RADII, strikesBetween, strongestPeak } from './kinematics'
+import { RADII, strikesBetween, strongestPeak, turnRates } from './kinematics'
 
 const RPM = 1796
 const BALL_PITCH = 360 / BEARING.balls
+
+const poseAt = (seconds: number, rpm: number) => {
+  const { shaft, cage, ballSpin } = turnRates(rpm)
+  return {
+    shaft: 360 * shaft * seconds,
+    cage: 360 * cage * seconds,
+    ballSpin: 360 * ballSpin * seconds,
+  }
+}
 
 const distanceToMultiple = (value: number, step: number) =>
   Math.abs(value - Math.round(value / step) * step)
