@@ -2,13 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 
 import { cn } from '@/lib/utils'
 
-import { envelopePerPixel, extent, formatTick, ticks, type PlotRange } from './scale'
+import { draw, PAD, visibleSlice, type PlotImage, type PlotMarker, type PlotSeries } from './draw'
+import { extent, formatTick, type PlotRange } from './scale'
 
-export type { PlotRange }
-
-/** Evenly spaced samples: x[i] = start + i * step. Color accepts CSS variables. */
-export type PlotSeries = { y: ArrayLike<number>; start?: number; step: number; color: string }
-export type PlotMarker = { x: number; label: string; color: string }
+export type { PlotImage, PlotMarker, PlotRange, PlotSeries }
 
 type SignalPlotProps = {
   series: PlotSeries[]
@@ -20,14 +17,15 @@ type SignalPlotProps = {
   /** Text alternative for the canvas. */
   description: string
   markers?: PlotMarker[]
+  image?: PlotImage
+  /** Replaces the hover text that is read from the series. */
+  readout?: (x: number, y: number) => string | null
   /** When set, a horizontal drag selects a range. Double-click calls onReset. */
   onSelectRange?: (range: PlotRange) => void
   onReset?: () => void
   /** Sets the height, for example "h-80". */
   className?: string
 }
-
-const PAD = { top: 22, right: 12, bottom: 40, left: 60 }
 
 function SignalPlot({
   series,
@@ -37,6 +35,8 @@ function SignalPlot({
   yLabel,
   description,
   markers = [],
+  image,
+  readout,
   onSelectRange,
   onReset,
   className,
@@ -45,6 +45,7 @@ function SignalPlot({
   const canvas = useRef<HTMLCanvasElement>(null)
   const [size, setSize] = useState({ width: 0, height: 0 })
   const [pointer, setPointer] = useState<number | null>(null)
+  const [pointerY, setPointerY] = useState(0)
   const [dragStart, setDragStart] = useState<number | null>(null)
 
   const plotWidth = Math.max(0, size.width - PAD.left - PAD.right)
@@ -70,7 +71,17 @@ function SignalPlot({
     element.width = Math.round(size.width * ratio)
     element.height = Math.round(size.height * ratio)
     context.scale(ratio, ratio)
-    draw(context, { series, markers, xRange, yRange: yView, xLabel, yLabel, plotWidth, plotHeight })
+    draw(context, {
+      series,
+      markers,
+      image,
+      xRange,
+      yRange: yView,
+      xLabel,
+      yLabel,
+      plotWidth,
+      plotHeight,
+    })
   })
 
   const clampToPlot = (event: React.PointerEvent) => {
@@ -85,7 +96,17 @@ function SignalPlot({
     setDragStart(null)
   }
 
-  const hovered = pointer === null || plotWidth === 0 ? null : readValues(series, toX(pointer))
+  const toY = (py: number) => {
+    const share = Math.min(1, Math.max(0, (py - PAD.top) / plotHeight))
+    return yView[1] - share * (yView[1] - yView[0])
+  }
+  const readPointer = (px: number) => {
+    if (readout) return readout(toX(px), toY(pointerY))
+    const hovered = readValues(series, toX(px))
+    if (!hovered) return null
+    return `${formatTick(hovered.x, (xRange[1] - xRange[0]) / 50)} : ${hovered.values.join('  ')}`
+  }
+  const hoverText = pointer === null || plotWidth === 0 ? null : readPointer(pointer)
 
   return (
     <div ref={wrapper} className={cn('relative h-72 w-full select-none', className)}>
@@ -97,7 +118,10 @@ function SignalPlot({
           'absolute inset-0 size-full touch-pan-y',
           onSelectRange && 'cursor-crosshair',
         )}
-        onPointerMove={(event) => setPointer(clampToPlot(event))}
+        onPointerMove={(event) => {
+          setPointer(clampToPlot(event))
+          setPointerY(event.clientY - event.currentTarget.getBoundingClientRect().top)
+        }}
         onPointerLeave={() => dragStart === null && setPointer(null)}
         onPointerDown={(event) => {
           if (!onSelectRange) return
@@ -119,7 +143,7 @@ function SignalPlot({
           }}
         />
       )}
-      {pointer !== null && hovered && (
+      {pointer !== null && hoverText && (
         <>
           <div
             className="pointer-events-none absolute w-px bg-ink/50"
@@ -129,7 +153,7 @@ function SignalPlot({
             className="figures pointer-events-none absolute top-0 bg-ink px-1.5 py-0.5 text-xs whitespace-nowrap text-paper"
             style={pointer > size.width / 2 ? { right: size.width - pointer } : { left: pointer }}
           >
-            {formatTick(hovered.x, (xRange[1] - xRange[0]) / 50)} : {hovered.values.join('  ')}
+            {hoverText}
           </p>
         </>
       )}
@@ -138,13 +162,6 @@ function SignalPlot({
 }
 
 export default SignalPlot
-
-function visibleSlice({ y, start = 0, step }: PlotSeries, xRange: PlotRange) {
-  return [
-    Math.max(0, Math.floor((xRange[0] - start) / step)),
-    Math.min(y.length, Math.ceil((xRange[1] - start) / step) + 1),
-  ] as const
-}
 
 function fitY(series: PlotSeries[], xRange: PlotRange): PlotRange {
   const ranges = series.map((item) => extent(item.y, ...visibleSlice(item, xRange)))
@@ -160,109 +177,4 @@ function readValues(series: PlotSeries[], x: number) {
     return value === undefined ? [] : [value.toPrecision(4)]
   })
   return values.length > 0 ? { x, values } : null
-}
-
-type DrawOptions = {
-  series: PlotSeries[]
-  markers: PlotMarker[]
-  xRange: PlotRange
-  yRange: PlotRange
-  xLabel: string
-  yLabel: string
-  plotWidth: number
-  plotHeight: number
-}
-
-function draw(context: CanvasRenderingContext2D, options: DrawOptions) {
-  const { series, markers, xRange, yRange, xLabel, yLabel, plotWidth, plotHeight } = options
-  const styles = getComputedStyle(context.canvas)
-  const color = (value: string) =>
-    value.startsWith('var(') ? styles.getPropertyValue(value.slice(4, -1)).trim() : value
-  const px = (x: number) => PAD.left + ((x - xRange[0]) / (xRange[1] - xRange[0])) * plotWidth
-  const py = (y: number) => PAD.top + (1 - (y - yRange[0]) / (yRange[1] - yRange[0])) * plotHeight
-  const bottom = PAD.top + plotHeight
-
-  context.font = `12px ${styles.getPropertyValue('--font-mono')}`
-  context.lineWidth = 1
-  context.fillStyle = color('var(--color-muted)')
-  context.strokeStyle = color('var(--color-grid)')
-
-  context.textAlign = 'center'
-  for (const tick of ticks(xRange, plotWidth / 90)) {
-    strokeLine(context, px(tick), PAD.top, px(tick), bottom)
-    context.fillText(formatTick(tick, xRange[1] - xRange[0]), px(tick), bottom + 16)
-  }
-  context.textAlign = 'right'
-  for (const tick of ticks(yRange, plotHeight / 45)) {
-    strokeLine(context, PAD.left, py(tick), PAD.left + plotWidth, py(tick))
-    context.fillText(formatTick(tick, yRange[1] - yRange[0]), PAD.left - 8, py(tick) + 4)
-  }
-  context.fillText(xLabel, PAD.left + plotWidth, bottom + 34)
-  context.textAlign = 'left'
-  context.fillText(yLabel, 0, 12)
-
-  context.save()
-  context.beginPath()
-  context.rect(PAD.left, PAD.top, plotWidth, plotHeight)
-  context.clip()
-  for (const item of series) {
-    context.strokeStyle = color(item.color)
-    context.lineWidth = 1.25
-    context.lineJoin = 'round'
-    traceSeries(context, item, xRange, px, py, plotWidth)
-  }
-  for (const marker of markers) {
-    context.strokeStyle = color(marker.color)
-    context.lineWidth = 1
-    context.setLineDash([4, 3])
-    strokeLine(context, px(marker.x), PAD.top, px(marker.x), bottom)
-    context.setLineDash([])
-    context.fillStyle = color(marker.color)
-    context.fillText(marker.label, px(marker.x) + 4, PAD.top + 12)
-  }
-  context.restore()
-
-  context.strokeStyle = color('var(--color-ink)')
-  context.lineWidth = 1
-  strokeLine(context, PAD.left, bottom, PAD.left + plotWidth, bottom)
-}
-
-function strokeLine(
-  context: CanvasRenderingContext2D,
-  x1: number,
-  y1: number,
-  x2: number,
-  y2: number,
-) {
-  context.beginPath()
-  context.moveTo(Math.round(x1) + 0.5, Math.round(y1) + 0.5)
-  context.lineTo(Math.round(x2) + 0.5, Math.round(y2) + 0.5)
-  context.stroke()
-}
-
-function traceSeries(
-  context: CanvasRenderingContext2D,
-  item: PlotSeries,
-  xRange: PlotRange,
-  px: (x: number) => number,
-  py: (y: number) => number,
-  plotWidth: number,
-) {
-  const { y, start = 0, step } = item
-  const [from, to] = visibleSlice(item, xRange)
-  if (to <= from) return
-  const xAt = (index: number) => px(start + index * step)
-  context.beginPath()
-  if (to - from <= plotWidth * 2) {
-    for (let i = from; i < to; i++) context.lineTo(xAt(i), py(y[i]))
-  } else {
-    const columns = Math.floor(plotWidth)
-    const { low, high } = envelopePerPixel(y, from, to, columns)
-    for (let column = 0; column < columns; column++) {
-      const x = xAt(from + (column / columns) * (to - from))
-      context.lineTo(x, py(low[column]))
-      context.lineTo(x, py(high[column]))
-    }
-  }
-  context.stroke()
 }
