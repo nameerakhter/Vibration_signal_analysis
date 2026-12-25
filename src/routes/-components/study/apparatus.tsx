@@ -30,15 +30,15 @@ function Apparatus({ data, children }: ApparatusProps) {
   }
 
   return (
-    <div className="[--d:100vw] lg:[--d:max(34rem,min(58vw,46rem,84svh))]">
-      <div className="relative overflow-hidden border-b border-ink lg:min-h-[calc(var(--d)*0.745)]">
-        <div className="mx-auto max-w-[88rem] px-4 sm:px-8">
+    <div className="[--d:100vw] lg:[--d:max(32rem,min(50vw,46rem,74svh))]">
+      <div className="relative overflow-hidden border-b border-ink lg:grid lg:min-h-[calc(var(--d)+4rem)] lg:items-center">
+        <div className="mx-auto w-full max-w-[88rem] px-4 sm:px-8">
           <div className="relative z-10 py-8 lg:w-[calc(100%-var(--d)-4rem)] lg:py-10">
             {children}
           </div>
         </div>
         <div className="relative mx-auto max-w-[88rem] lg:absolute lg:inset-x-0 lg:top-0">
-          <div className="@container relative ml-auto size-(--d) lg:mt-[calc(var(--d)*-0.262)] lg:mr-14">
+          <div className="@container relative ml-auto size-(--d) lg:mt-8 lg:mr-[calc(10.25rem-var(--d)*0.147)]">
             <BearingDrawing
               condition={condition}
               rpm={recording.rpm}
